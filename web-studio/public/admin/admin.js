@@ -101,9 +101,9 @@
     const open = leads.filter((l) => !['won', 'lost'].includes(l.status) && (l.quote || l.monthly));
     const sum = (a, k) => a.reduce((t, l) => t + (l[k] || 0), 0);
     $('#pipeline').innerHTML =
-      `<div><span>Won</span><b>${money(sum(won, 'quote'))}</b><small>one-time</small></div>` +
-      `<div><span>Monthly</span><b>${money(sum(won, 'monthly'))}</b><small>per month</small></div>` +
-      `<div><span>Waiting</span><b>${sum(open, 'quote') || !sum(open, 'monthly') ? money(sum(open, 'quote')) : money(sum(open, 'monthly')) + '/mo'}</b><small>${open.length} quote${open.length === 1 ? '' : 's'}${sum(open, 'quote') && sum(open, 'monthly') ? ' + ' + money(sum(open, 'monthly')) + '/mo' : ''}</small></div>`;
+      `<div><span>Monthly income</span><b>${money(sum(won, 'monthly'))}</b><small>per month</small></div>` +
+      `<div><span>Starter fees</span><b>${money(sum(won, 'quote'))}</b><small>won so far</small></div>` +
+      `<div><span>Waiting</span><b>${money(sum(open, 'monthly'))}/mo</b><small>${open.length} quote${open.length === 1 ? '' : 's'}${sum(open, 'quote') ? ' + ' + money(sum(open, 'quote')) + ' in fees' : ''}</small></div>`;
     const shown = filter === 'all' ? leads : leads.filter((l) => l.status === filter);
     $('#leadList').innerHTML = shown.length
       ? shown.map((l) => {
@@ -112,7 +112,7 @@
             : a?.status === 'done' ? `<span class="score-badge ${tone(a.score)}">${a.score}</span>`
             : a?.status === 'error' ? '<span class="score-badge none">Audit failed</span>'
             : '<span class="score-badge none">Auditing…</span>';
-          const price = [l.quote && money(l.quote), l.monthly && money(l.monthly) + '/mo'].filter(Boolean).join(' + ');
+          const price = [l.monthly && money(l.monthly) + '/mo', l.quote && money(l.quote) + ' fee'].filter(Boolean).join(' + ');
           return `<button class="lead ${l.id === selected ? 'active' : ''}" data-id="${l.id}">
             <b>${l.status === 'new' ? '<span class="dot"></span>' : ''}${esc(l.business || l.name)}</b>
             <span class="when">${timeAgo(l.at)}</span>
@@ -209,8 +209,8 @@
         <div class="info">
           <h3>The deal <span class="saved" id="priceSaved">Saved ✓</span></h3>
           <div class="deal-fields">
-            <label>One-time price<span class="price-field"><span>$</span><input id="quoteInput" type="number" min="0" step="50" inputmode="numeric" placeholder="0" value="${l.quote ?? ''}"></span></label>
             <label>Monthly<span class="price-field"><span>$</span><input id="monthlyInput" type="number" min="0" step="1" inputmode="numeric" placeholder="0" value="${l.monthly ?? ''}"><span>/mo</span></span></label>
+            <label>Starter fee<span class="price-field"><span>$</span><input id="quoteInput" type="number" min="0" step="1" inputmode="numeric" placeholder="0" value="${l.quote ?? ''}"></span></label>
           </div>
           <p class="hint">Fill in what you quoted. Set the status to <b>Won</b> when they say yes, and it counts toward your totals.</p>
           <h3>Your notes <span class="saved" id="savedMark">Saved ✓</span></h3>
@@ -319,7 +319,7 @@
         </div>
         <aside class="reply-side">
           ${pkg ? `<div class="side-block"><h4>Recommended</h4>
-            <p><b>${esc(pkg.id)}</b>, ${d.plan === 'monthly' ? `${money(pkg.monthly)}/mo` : `from ${money(pkg.upfront)}`}</p>
+            <p><b>${esc(pkg.id)}</b>, ${money(pkg.monthly)}/mo + ${money(pkg.setup)} starter fee</p>
             ${d.reason ? `<p class="muted small">${esc(d.reason)}</p>` : ''}
             <button class="btn btn-ghost btn-sm" id="usePriceBtn">Use as my quote</button></div>` : ''}
           ${d.checks?.length ? `<div class="side-block"><h4>Double-check before sending</h4><ul class="checklist">${d.checks.map((c) => `<li>${esc(c)}</li>`).join('')}</ul></div>` : ''}
@@ -356,7 +356,7 @@
       redraft(lead);
     });
     $('#usePriceBtn')?.addEventListener('click', async () => {
-      const patch = d.plan === 'monthly' ? { monthly: pkg.monthly } : { quote: pkg.upfront };
+      const patch = { monthly: pkg.monthly, quote: pkg.setup };
       await updateLead(lead, patch);
       $('#quoteInput').value = lead.quote ?? '';
       $('#monthlyInput').value = lead.monthly ?? '';

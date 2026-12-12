@@ -21,28 +21,27 @@ Included:
 - [Number] rounds of design revisions
 
 Not included unless we agree in writing: extra pages, new features, photography, paid stock
-images, paid plugins, or ongoing changes after launch (see the care plans in section 6).
+images, paid plugins, or changes beyond the monthly edit time in section 2.
 
 ## 2. Price and payment
 
-Choose **one**:
+Plan: **[Starter / Growth / Premium]**
 
-- [ ] **Pay up front:** total project price **$[amount]**.
-  - Starter and Growth: 50% (**$[amount]**) to start, 50% (**$[amount]**) when the site is ready, before it goes live.
-  - Premium: 40% to start, 30% when you approve the design, 30% before launch.
-- [ ] **Pay monthly:** **$[amount]/month**, nothing down. Includes hosting, security updates,
-  backups and up to [30 minutes / 1 hour] of edits a month. **12-month minimum**, then month to month.
+- **Starter fee:** **$[amount]**, one time, paid before work starts. It covers the design and setup.
+- **Monthly price:** **$[amount]/month**, starting the month your site goes live. Includes hosting,
+  security updates, backups and up to [30 minutes / 1 hour] of edits a month.
+- **12-month minimum**, counted from launch, then month to month.
 
-Invoices are due within [7] days. Monthly plans are billed in advance on the [1st] of each month,
-by card or bank transfer. If a payment is more than [15] days late, we may pause work or take the
-site offline until it's paid.
+Monthly payments are billed in advance on the [1st] of each month, by card or bank transfer.
+Invoices are due within [7] days. If a payment is more than [15] days late, we may pause work or
+take the site offline until it's paid.
 
-The first payment is non-refundable once work has started, because it covers time we've
+The starter fee is non-refundable once work has started, because it covers time we've
 already spent on your project.
 
 ## 3. Timeline
 
-We expect to launch about **[number] weeks** after we receive the first payment and your content
+We expect to launch about **[number] weeks** after we receive the starter fee and your content
 (text, logo, photos). If content or feedback is delayed, the timeline moves by the same amount.
 If a project is paused by you for more than [60] days, we may treat it as finished and bill what's owed.
 
@@ -57,22 +56,22 @@ You confirm that you have the right to use everything you send us (text, photos,
 ## 5. Who owns what
 
 - **You always own** your domain name, your text, your logo, your photos and your customer data.
-- **Pay up front:** once the final payment is made, the finished website is yours. We may show it
-  in our portfolio unless you ask us not to.
-- **Pay monthly:** you can use the website as long as your plan is active. After the 12-month
-  minimum, you can buy it outright for a one-time fee of **$[amount]**, or leave and take your
-  domain and content with you.
+- **The website itself:** you can use it as long as your plan is active. After the 12-month
+  minimum, you can keep going month to month, buy it outright for a one-time fee of
+  **$[amount]**, or leave and take your domain and content with you.
+- We may show your site in our portfolio unless you ask us not to.
 - We keep ownership of our own tools, templates and code we reuse across projects, and you get
   a permanent license to use them as part of your site.
 
-## 6. Care plans (optional)
+## 6. Care plans (only for a website we didn't build)
+
+If we're looking after a website you already have, instead of building a new one:
 
 - [ ] Basic Care, $49/month
 - [ ] Plus Care, $99/month
-- [ ] Growth Partner, $249/month
 
-Care plans are month to month, billed in advance, and can be cancelled with 30 days notice.
-Unused edit time doesn't roll over. Work beyond the plan is billed at **$[rate]/hour**, and we'll
+Care plans have no starter fee. They are month to month, billed in advance, and can be cancelled
+with 30 days notice. Unused edit time doesn't roll over. Work beyond the plan is billed at **$[rate]/hour**, and we'll
 tell you before we start.
 
 ## 7. Hosting and outages
@@ -96,7 +95,7 @@ lost profits.
 ## 10. Ending the agreement
 
 Either of us can end this agreement with [14] days written notice. You'll pay for work done up to
-that point. On a monthly plan, ending before the 12-month minimum means the remaining months
+that point. Ending a website plan before the 12-month minimum means the remaining months
 are due, unless we agree otherwise.
 
 ## 11. Everything else

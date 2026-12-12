@@ -113,22 +113,12 @@
   }
 
   // ---------------------------------------------------------------- pricing buttons pre-select a budget
-  const builds = ['Starter', 'Growth', 'Premium'];
   $$('[data-plan]').forEach((a) =>
     a.addEventListener('click', () => {
       const sel = $('#budgetSelect');
-      const monthly = $('#pricing').classList.contains('pay-monthly') && builds.includes(a.dataset.plan);
-      const want = a.dataset.plan + (monthly ? ' monthly' : ' (');
+      const want = a.dataset.plan + ' (';
       const opt = [...sel.options].find((o) => o.text.startsWith(want));
       if (opt) sel.value = opt.value || opt.text;
-    })
-  );
-
-  // ---------------------------------------------------------------- pay up front / pay monthly switch
-  $$('[data-pay]').forEach((b) =>
-    b.addEventListener('click', () => {
-      $('#pricing').classList.toggle('pay-monthly', b.dataset.pay === 'monthly');
-      $$('[data-pay]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
     })
   );
 

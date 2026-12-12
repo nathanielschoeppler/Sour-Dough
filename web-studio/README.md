@@ -17,7 +17,7 @@ is review and send.
 3. **You get an email** saying it's ready, with the draft inside.
 4. **You review and send.** Open the request in your dashboard (`/admin/`), edit anything, and
    click **Approve & send**. Their review page goes live when you send, never before.
-5. **Track the deal.** Fill in the one-time price and/or monthly price, mark it Won, and the
+5. **Track the deal.** Fill in the monthly price and starter fee, mark it Won, and the
    dashboard totals your sales and monthly income. Export everything to a spreadsheet any time.
 
 Without an Anthropic API key, the replies are written from a template instead (still specific
@@ -26,17 +26,22 @@ request is never left without a draft.
 
 ## What you sell (shown on the site)
 
-| | Up front | Monthly ($0 down, 12-month minimum) |
-|---|---|---|
-| Starter | from $1,200 (50% / 50%) | $99/mo |
-| Growth | from $2,800 (50% / 50%) | $229/mo |
-| Premium | from $5,500 (40% / 30% / 30%) | $449/mo |
+Every website is a monthly plan with a one-time starter fee. There's no pay-up-front option.
 
-Care plans for sites paid up front, or sites people already have: **Basic Care $49/mo**,
-**Plus Care $99/mo**, **Growth Partner $249/mo** (month to month).
+| Plan | Monthly | Starter fee |
+|---|---|---|
+| Starter | $99/mo | $299 |
+| Growth | $229/mo | $499 |
+| Premium | $449/mo | $999 |
+
+The starter fee is paid before work starts. The monthly plan starts at launch, has a 12-month
+minimum, then goes month to month. Hosting, updates, backups and small changes are included.
+
+For people who already have a website: **Basic Care $49/mo** and **Plus Care $99/mo**, month to
+month, no starter fee.
 
 All of these are starting points. Change them in **both** `lib/offer.js` (used by the drafts and
-dashboard) and `public/index.html` (the pricing and care sections, the package dropdown and the FAQ).
+dashboard) and `public/index.html` (the plans and care sections, the package dropdown and the FAQ).
 
 `docs/client-agreement.md` is a plain-English agreement template matching these terms. Have a
 Michigan attorney look it over once before you use it.

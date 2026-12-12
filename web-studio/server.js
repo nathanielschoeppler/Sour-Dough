@@ -321,7 +321,7 @@ async function handleReview(req, res, token) {
     at: lead.draft?.at || lead.at,
     summary: d?.summary || '',
     ideas: d?.ideas || [],
-    recommended: pkg ? { id: pkg.id, upfront: pkg.upfront, monthly: pkg.monthly, plan: d.plan, terms: pkg.terms, includes: pkg.includes } : null,
+    recommended: pkg ? { id: pkg.id, monthly: pkg.monthly, setup: pkg.setup, includes: pkg.includes } : null,
     studio: { name: BUSINESS.name, owner: BUSINESS.owner, email: process.env.BUSINESS_EMAIL || '', phone: BUSINESS.phone },
     report,
   }, { 'x-robots-tag': 'noindex', 'cache-control': 'no-store' });

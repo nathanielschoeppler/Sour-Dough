@@ -293,18 +293,30 @@ details p { color: var(--muted); margin-top: 12px; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 
-/* Pay up front / monthly switch */
-.pay-toggle { display: flex; width: max-content; margin: -16px auto 36px; padding: 5px; gap: 4px; background: var(--bg-2); border: 1px solid var(--line); border-radius: 999px; }
-.pay-toggle button { border: 0; background: none; padding: 10px 20px; min-height: 44px; border-radius: 999px; font-weight: 700; font-size: 15px; color: var(--muted); }
-.pay-toggle button[aria-pressed="true"] { background: #fff; color: var(--ink); box-shadow: 0 2px 8px rgba(16, 24, 40, .1); }
-.pay-toggle button:focus-visible { outline: 3px solid rgba(15, 118, 110, .35); }
-#pricing [data-mode="monthly"], #pricing.pay-monthly [data-mode="upfront"] { display: none; }
-#pricing.pay-monthly [data-mode="monthly"] { display: block; }
-.price .amount[data-mode] { margin-bottom: 6px; }
 .terms { font-size: 14px; font-weight: 600; color: var(--primary); margin-bottom: 22px; }
 .care-grid .amount { margin-bottom: 22px; }
+.price .amount:has(+ .terms) { margin-bottom: 4px; }
 .fine { font-size: 13px; color: var(--muted); margin-top: 10px; }
 .fine a { color: inherit; }
 .direct { margin-top: 26px; color: rgba(255, 255, 255, .8); line-height: 1.8; }
 .direct a { color: #fff; font-weight: 700; }
 .foot-inner .muted a { color: inherit; }
+
+/* Cleanup: plain service list, 2 care plans */
+.service-grid.plain .service { padding: 28px; }
+.service-grid.plain .service:hover { transform: none; box-shadow: none; }
+.service-grid.plain .service h3 { margin-bottom: 6px; }
+.care-grid { grid-template-columns: repeat(2, 1fr); max-width: 760px; margin-left: auto; margin-right: auto; }
+.hero-points { display: block; text-align: center; }
+@media (max-width: 640px) { .care-grid { grid-template-columns: 1fr; } }
+
+/* "Start here" bubble under the Get a quote button */
+.cta-wrap { position: relative; display: inline-flex; flex: none; }
+.start-bubble { position: absolute; top: calc(100% + 12px); left: 50%; transform: translateX(-50%); white-space: nowrap;
+  background: var(--pink); color: #fff; font-size: 13px; font-weight: 700; padding: 6px 12px; border-radius: 999px;
+  box-shadow: 0 6px 18px rgba(242, 112, 79, .35); pointer-events: none; animation: bob 2.4s ease-in-out infinite; }
+.start-bubble::before { content: ''; position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%);
+  border: 6px solid transparent; border-bottom-color: var(--pink); }
+@keyframes bob { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, 4px); } }
+@media (prefers-reduced-motion: reduce) { .start-bubble { animation: none; } }
+.contact-form .fine { color: #6b7280; }
