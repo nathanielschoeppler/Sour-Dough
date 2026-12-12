@@ -234,13 +234,13 @@ function confirmToVisitor(lead) {
   const first = lead.name.split(/\s+/)[0];
   const what = lead.website ? `your website (${domainOf(lead.website)})` : 'your new website';
   const promise = lead.source === 'quote'
-    ? `We'll look over ${what} and get back to you ${BUSINESS.replyPromise} with ideas and a clear, fixed-price quote.`
-    : `${BUSINESS.owner || 'We'} will personally go through ${what} and email you specific ideas ${BUSINESS.replyPromise}, plus a preview of what a refreshed homepage could look like.`;
+    ? `I'll look over ${what} and get back to you ${BUSINESS.replyPromise} with ideas and a clear, fixed-price quote.`
+    : `I'll personally go through ${what} and email you specific ideas ${BUSINESS.replyPromise}, plus a preview of what a refreshed homepage could look like.`;
   sendEmail({
     to: lead.email,
     replyTo: process.env.BUSINESS_EMAIL || undefined,
     subject: `We got your request, ${first}`,
-    text: `Hi ${first},\n\nThanks for reaching out to ${BUSINESS.name}! ${promise}\n\nIf you think of anything else we should know, just reply to this email.\n\nBest,\n${BUSINESS.owner ? BUSINESS.owner + '\n' : ''}${BUSINESS.name}${BUSINESS.phone ? '\n' + BUSINESS.phone : ''}`,
+    text: `Hi ${first},\n\nThanks for reaching out to ${BUSINESS.name}! ${promise}\n\nIf you think of anything else I should know, just reply to this email.\n\nBest,\n${BUSINESS.owner ? BUSINESS.owner + '\n' : ''}${BUSINESS.name}${BUSINESS.phone ? '\n' + BUSINESS.phone : ''}`,
   });
 }
 

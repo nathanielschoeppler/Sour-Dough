@@ -310,12 +310,29 @@ details p { color: var(--muted); margin-top: 12px; }
 .hero-points { display: block; text-align: center; }
 @media (max-width: 640px) { .care-grid { grid-template-columns: 1fr; } }
 
-/* "Start here" bubble, pointing right at the Get a quote button */
-.cta-wrap { position: relative; display: inline-flex; flex: none; }
-.start-bubble { position: absolute; right: calc(100% + 14px); top: 50%; transform: translateY(-50%); white-space: nowrap;
-  background: var(--pink); color: #fff; font-size: 13px; font-weight: 700; padding: 6px 12px; border-radius: 8px;
-  pointer-events: none; }
-.start-bubble::after { content: ''; position: absolute; left: 100%; top: 50%; transform: translateY(-50%);
-  border: 7px solid transparent; border-left-color: var(--pink); border-right-width: 0; }
-@media (max-width: 380px) { .start-bubble { display: none; } }
+/* "Start here" button that stays in the bottom-right corner, like a chat button */
+.chat-bubble { position: fixed; right: 22px; bottom: 22px; z-index: 60; display: inline-flex; align-items: center; gap: 10px;
+  padding: 12px 20px 12px 16px; border-radius: 999px; background: var(--pink); color: #fff; text-decoration: none;
+  box-shadow: 0 10px 30px -6px rgba(242, 112, 79, .55), 0 2px 6px rgba(0, 0, 0, .12); transition: opacity .2s, transform .2s; }
+.chat-bubble span { display: grid; line-height: 1.15; }
+.chat-bubble b { font-size: 15px; }
+.chat-bubble small { font-size: 12px; font-weight: 600; opacity: .9; }
+.chat-bubble:hover { background: #e9603e; }
+.chat-bubble:focus-visible { outline: 3px solid rgba(242, 112, 79, .45); outline-offset: 3px; }
+.chat-bubble.is-hidden { opacity: 0; transform: translateY(12px); pointer-events: none; }
+@media (max-width: 640px) { .chat-bubble { right: 14px; bottom: 14px; padding: 10px 16px 10px 13px; } }
 .contact-form .fine { color: #6b7280; }
+
+/* About */
+.about { display: grid; grid-template-columns: 260px 1fr; gap: 56px; align-items: center; max-width: 980px; }
+.about-photo { width: 260px; height: 300px; border-radius: 24px; background: linear-gradient(160deg, var(--primary), #051418) center / cover no-repeat;
+  display: grid; place-items: center; color: rgba(255, 255, 255, .9); font-size: 96px; font-weight: 800; box-shadow: var(--shadow); }
+.about-photo.has-photo span { display: none; }
+.about-text h2 { font-size: clamp(28px, 3.4vw, 40px); margin-bottom: 20px; }
+.about-text p { color: var(--muted); font-size: 18px; margin-bottom: 14px; }
+.about-text p:first-of-type { color: var(--ink); font-weight: 600; }
+@media (max-width: 760px) {
+  .about { grid-template-columns: 1fr; gap: 28px; }
+  .about-text h2 { text-align: center; }
+  .about-photo { width: 180px; height: 200px; font-size: 72px; margin: 0 auto; }
+}

@@ -46,6 +46,12 @@ dashboard) and `public/index.html` (the plans and care sections, the package dro
 `docs/client-agreement.md` is a plain-English agreement template matching these terms. Have a
 Michigan attorney look it over once before you use it.
 
+## Your photo
+
+The About section shows a big "N" until you add a photo. Save a photo of yourself as
+`public/about-photo.jpg` (portrait, about 600 × 700 pixels) and it appears automatically.
+The About text itself is in `public/index.html`, in the section marked `<!-- ABOUT -->`.
+
 ## Run it on your computer
 
 Needs Node.js 20 or newer.

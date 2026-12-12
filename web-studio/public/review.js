@@ -32,15 +32,15 @@
       const rec = d.recommended;
       $('#ctaSection').hidden = false;
       $('#ctaText').textContent = rec
-        ? `Based on your site, we'd suggest our ${rec.id} plan: ${money(rec.monthly)}/month plus a one-time ${money(rec.setup)} starter fee, with hosting and small changes included. It includes ${rec.includes}. You'll get a written quote before any work starts.`
-        : "We'd be glad to help. You'll get a written quote before any work starts, and the ideas above are yours to keep either way.";
+        ? `Based on your site, I'd suggest the ${rec.id} plan: ${money(rec.monthly)}/month plus a one-time ${money(rec.setup)} starter fee, with hosting and small changes included. It includes ${rec.includes}. You'll get a written quote before any work starts.`
+        : "I'd be glad to help. You'll get a written quote before any work starts, and the ideas above are yours to keep either way.";
       const site = d.website ? '?site=' + encodeURIComponent(d.website) : '';
       $('#ctaQuote').href = '/' + site + '#contact';
       if (d.studio.email) {
         const mail = $('#ctaEmail');
         mail.hidden = false;
         mail.href = `mailto:${d.studio.email}?subject=${encodeURIComponent('My website review')}`;
-        mail.textContent = 'Email ' + (d.studio.owner || 'us');
+        mail.textContent = 'Email ' + (d.studio.owner || 'me');
       }
       $('#ctaContact').textContent = [d.studio.email, d.studio.phone].filter(Boolean).join(' · ');
     })

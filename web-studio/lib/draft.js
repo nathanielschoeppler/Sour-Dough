@@ -38,7 +38,7 @@ export function templateDraft(lead, report) {
   const first = firstName(lead);
   const picked = pickedPackage(lead.budget);
   const pkg = BUILDS.find((b) => b.id === picked) || (lead.website ? BUILDS[1] : BUILDS[0]);
-  const pitch = `If you'd like us to handle it, our ${pkg.id} plan would be a good fit: ${money(pkg.monthly)}/month plus a one-time ${money(pkg.setup)} starter fee, with hosting, updates and small edits included.`;
+  const pitch = `If you'd like me to handle it, the ${pkg.id} plan would be a good fit: ${money(pkg.monthly)}/month plus a one-time ${money(pkg.setup)} starter fee, with hosting, updates and small edits included.`;
 
   if (!report) {
     return {
@@ -74,12 +74,13 @@ export function templateDraft(lead, report) {
 }
 
 // ---------------------------------------------------------------- Claude
-const SYSTEM = `You write the first reply email from ${BUSINESS.name}, a small web design studio in ${BUSINESS.area}, to a business owner who asked for a free website review or a quote. The studio owner reads and edits every email before it is sent, so write the version they would be proud to send.
+const SYSTEM = `You write the first reply email from ${BUSINESS.owner || 'the owner'} of ${BUSINESS.name}, a one-person web design business in ${BUSINESS.area}, to a business owner who asked for a free website review or a quote. The studio owner reads and edits every email before it is sent, so write the version they would be proud to send.
 
-About the studio and its prices:
+About the business and its prices:
 ${offerText()}
 
 How to write the email:
+- Write as the owner, in the first person singular (I, me, my), never "we" or "our team".
 - Warm, plain English, like a helpful local person. No jargon, no hype, no exclamation-mark pileups. Explain any technical point by what it costs the business (calls, bookings, trust, showing up on Google).
 - Be specific to their site: use the audit and the page text. Never invent facts about their business, results, rankings, or past clients. If the audit failed or there is no website, don't pretend you reviewed one.
 - 150 to 260 words in the body. Short paragraphs. A numbered list of 2 to 4 top fixes is good when there is a website.
@@ -91,7 +92,7 @@ How to write the email:
 Also write:
 - review_summary: 2 or 3 sentences for the top of their personal review page, speaking to them ("your site...").
 - ideas: 3 to 5 specific improvement ideas for their review page, each a short title and 1 to 3 sentences.
-- recommendation_reason: one sentence for the studio owner on why you picked that plan.
+- recommendation_reason: one sentence for the owner on why you picked that plan.
 - owner_checklist: 1 to 4 short things the owner should double-check before sending (for example a finding that may be wrong, or something the customer asked that the email doesn't fully answer).`;
 
 const SCHEMA = {

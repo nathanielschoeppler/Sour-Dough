@@ -31,7 +31,7 @@
     errorEl.hidden = true;
     step1.hidden = true;
     step2.hidden = false;
-    $('#step2Title').textContent = hasSite ? 'Where should we send your ideas?' : "Tell us about your business and we'll be in touch";
+    $('#step2Title').textContent = hasSite ? 'Where should I send your ideas?' : "Tell me about your business and I'll be in touch";
     $('#step2Site').textContent = hasSite ? 'Free review of ' + url.value.trim().replace(/^https?:\/\//i, '').replace(/\/$/, '') : '';
     if (!hasSite) form.querySelector('input[value="Brand-new website"]').checked = true;
     setTimeout(() => form.elements.name.focus(), 50);
@@ -81,7 +81,7 @@
     const data = Object.fromEntries(new FormData(form));
     if (!hasSite) data.website = '';
     if (!data.name.trim()) return showError('Please add your name.');
-    if (!emailOk(data.email)) return showError('Please add a valid email so we can send you your review.');
+    if (!emailOk(data.email)) return showError('Please add a valid email so I can send you your review.');
     data.source = 'review';
     const btn = form.querySelector('.submit');
     btn.disabled = true;
@@ -92,8 +92,8 @@
       const first = data.name.trim().split(/\s+/)[0];
       $('#doneTitle').textContent = `Thanks, ${first}! Your request is in.`;
       $('#doneText').textContent = hasSite
-        ? `We'll personally go through ${data.website.replace(/^https?:\/\//i, '').replace(/\/$/, '')} and email you ideas and a redesign concept at ${data.email} within 1 business day.`
-        : `We'll email you at ${data.email} within 1 business day to talk about your new website.`;
+        ? `I'll personally go through ${data.website.replace(/^https?:\/\//i, '').replace(/\/$/, '')} and email you ideas and a redesign concept at ${data.email} within 1 business day.`
+        : `I'll email you at ${data.email} within 1 business day to talk about your new website.`;
       step2.hidden = true;
       step3.hidden = false;
       $('#requestCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -122,6 +122,21 @@
     })
   );
 
+  // ---------------------------------------------------------------- corner "Start here" button: hide it while the quote form is on screen
+  const bubble = $('#chatBubble');
+  if (bubble && 'IntersectionObserver' in window) {
+    new IntersectionObserver(([e]) => bubble.classList.toggle('is-hidden', e.isIntersecting), { threshold: 0.25 })
+      .observe($('#contact'));
+  }
+
+  // ---------------------------------------------------------------- about photo: shows public/about-photo.jpg once it exists
+  const photo = $('#aboutPhoto');
+  if (photo) {
+    const img = new Image();
+    img.onload = () => { photo.style.backgroundImage = `url(${img.src})`; photo.classList.add('has-photo'); };
+    img.src = '/about-photo.jpg';
+  }
+
   // ---------------------------------------------------------------- bottom contact form
   $('#contactForm').addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -141,7 +156,7 @@
       await postLead(data);
       f.reset();
       status.className = 'form-status ok';
-      status.textContent = "Thanks! We'll be in touch within one business day to talk about your quote.";
+      status.textContent = "Thanks! I'll be in touch within one business day to talk about your quote.";
     } catch (err) {
       status.className = 'form-status err';
       status.textContent = err.message;
