@@ -28,6 +28,7 @@ const PUBLIC = path.join(ROOT, 'public');
 const DATA = path.resolve(process.env.DATA_DIR || path.join(ROOT, 'data'));
 const AUDITS = path.join(DATA, 'audits');
 const LEADS_FILE = path.join(DATA, 'leads.json');
+const REVIEWS_FILE = path.join(DATA, 'reviews.json');
 const PORT = Number(process.env.PORT) || 3000;
 
 let ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
@@ -141,6 +142,42 @@ function saveLeads() {
   }).catch((e) => console.error('[save leads]', e));
   return writeChain;
 }
+// ---------------------------------------------------------------- client reviews (JSON file)
+let reviews = null;
+let reviewChain = Promise.resolve();
+async function getReviews() {
+  if (!reviews) {
+    try { reviews = JSON.parse(await readFile(REVIEWS_FILE, 'utf8')); } catch { reviews = []; }
+  }
+  return reviews;
+}
+function saveReviews() {
+  reviewChain = reviewChain.then(async () => {
+    await mkdir(DATA, { recursive: true });
+    await writeFile(REVIEWS_FILE + '.tmp', JSON.stringify(reviews, null, 1));
+    await rename(REVIEWS_FILE + '.tmp', REVIEWS_FILE);
+  }).catch((e) => console.error('[save reviews]', e));
+  return reviewChain;
+}
+const publicReview = (r) => ({ name: r.name, business: r.business, text: r.text, rating: r.rating, source: r.source, link: r.link, discounted: r.discounted });
+/** Check and tidy a review from the dashboard form. Returns an error message, or the cleaned fields. */
+function cleanReview(b, existing = {}) {
+  const out = {};
+  const str = (k, max) => { if (b[k] !== undefined) out[k] = String(b[k] ?? '').trim().slice(0, max); };
+  str('name', 80); str('business', 100); str('text', 1500); str('source', 40); str('link', 300);
+  if (b.rating !== undefined) {
+    const n = Number(b.rating);
+    out.rating = Number.isInteger(n) && n >= 1 && n <= 5 ? n : null;
+  }
+  for (const k of ['discounted', 'permission', 'published']) if (b[k] !== undefined) out[k] = !!b[k];
+  const merged = { ...existing, ...out };
+  if (!merged.name) return 'Add the name of the person who wrote it.';
+  if (!merged.text) return 'Paste in what they wrote.';
+  if (merged.link && !/^https?:\/\/\S+$/i.test(merged.link)) return 'The link should start with https://';
+  if (merged.published && !merged.permission) return 'Only show a review once they have said you can.';
+  return out;
+}
+
 const auditPath = (id) => path.join(AUDITS, id.replace(/[^a-z0-9-]/gi, '') + '.json');
 const readAudit = (lead) => readFile(auditPath(lead.id), 'utf8').then(JSON.parse).catch(() => null);
 
@@ -356,6 +393,40 @@ async function handleAdmin(req, res, pathname) {
 
   if (pathname === '/api/admin/leads' && req.method === 'GET') return json(res, 200, await getLeads());
 
+  // Client reviews you add yourself (shown on the homepage once published)
+  if (pathname === '/api/admin/reviews') {
+    const list = await getReviews();
+    if (req.method === 'GET') return json(res, 200, list);
+    if (req.method === 'POST') {
+      const fields = cleanReview(await readJson(req));
+      if (typeof fields === 'string') return json(res, 400, { error: fields });
+      const review = { id: crypto.randomUUID(), at: new Date().toISOString(), business: '', source: '', link: '', rating: null,
+        discounted: false, permission: false, ...fields };
+      review.published = !!(fields.published ?? review.permission);
+      list.unshift(review);
+      await saveReviews();
+      return json(res, 200, review);
+    }
+  }
+  const rm = /^\/api\/admin\/reviews\/([\w-]+)$/.exec(pathname);
+  if (rm) {
+    const list = await getReviews();
+    const review = list.find((r) => r.id === rm[1]);
+    if (!review) return json(res, 404, { error: 'Review not found' });
+    if (req.method === 'PATCH') {
+      const fields = cleanReview(await readJson(req), review);
+      if (typeof fields === 'string') return json(res, 400, { error: fields });
+      Object.assign(review, fields);
+      await saveReviews();
+      return json(res, 200, review);
+    }
+    if (req.method === 'DELETE') {
+      list.splice(list.indexOf(review), 1);
+      await saveReviews();
+      return json(res, 200, { ok: true });
+    }
+  }
+
   // Ad-hoc audit of any URL (e.g. a prospect you found yourself)
   if (pathname === '/api/admin/analyze' && req.method === 'POST') {
     const { url } = await readJson(req);
@@ -492,6 +563,7 @@ const server = http.createServer(async (req, res) => {
     if (pathname.startsWith('/api/admin/')) return await handleAdmin(req, res, pathname);
     const rv = /^\/api\/review\/([A-Za-z0-9_-]{10,64})$/.exec(pathname);
     if (rv && req.method === 'GET') return await handleReview(req, res, rv[1]);
+    if (pathname === '/api/reviews' && req.method === 'GET') return json(res, 200, (await getReviews()).filter((r) => r.published && r.permission).map(publicReview), { 'cache-control': 'no-cache' });
     if (pathname === '/healthz') return json(res, 200, { ok: true });
     if (pathname.startsWith('/api/')) return json(res, 404, { error: 'Not found' });
     if (req.method !== 'GET' && req.method !== 'HEAD') return json(res, 405, { error: 'Method not allowed' });

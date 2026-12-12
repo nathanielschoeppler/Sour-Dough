@@ -52,6 +52,14 @@ The About section shows a big "N" until you add a photo. Save a photo of yoursel
 `public/about-photo.jpg` (portrait, about 600 × 700 pixels) and it appears automatically.
 The About text itself is in `public/index.html`, in the section marked `<!-- ABOUT -->`.
 
+## Client reviews
+
+When a client sends you a review, open your dashboard, click **Reviews**, paste in their words
+exactly, and tick "They said I can show this on my website". It appears on your homepage under
+"What clients say" right away. The section stays hidden until you have at least one. If you gave
+that client a discount or free work, tick that box too: it adds a short note, which the FTC
+requires. Only add real reviews from real clients.
+
 ## Run it on your computer
 
 Needs Node.js 20 or newer.

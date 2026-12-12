@@ -60,6 +60,7 @@
     await loadLeads();
     const id = location.hash.slice(1);
     if (id && leads.some((l) => l.id === id)) select(id);
+    else if (id === 'reviews') showReviews();
     if (!started) setInterval(() => loadLeads().catch(() => {}), 30_000); // pick up new requests
     started = true;
   }
@@ -460,6 +461,87 @@
       detail.innerHTML = `<div class="audit-state"><h3>The audit couldn't run</h3><p>${esc(err.message)}</p></div>`;
     }
   });
+
+  // ---------------------------------------------------------------- client reviews
+  const SOURCES = ['Google', 'Facebook', 'Email', 'Text message', 'In person', 'Other'];
+  async function showReviews(msg = '') {
+    selected = null;
+    clearTimeout(pollTimer);
+    renderList();
+    history.replaceState(null, '', '#reviews');
+    const detail = $('#detail');
+    let list = [];
+    try { list = await api('/reviews'); } catch (err) { detail.innerHTML = `<div class="audit-state"><h3>${esc(err.message)}</h3></div>`; return; }
+    detail.innerHTML = `
+      <div class="lead-head"><div><h1>Reviews</h1><p class="sub">Reviews you publish show up on your homepage under "What clients say". The section stays hidden until there's at least one.</p></div></div>
+      <div class="info-grid reviews-admin">
+        <form class="info review-form" id="reviewForm">
+          <h3>Add a review</h3>
+          <p class="hint">Copy their words exactly as they wrote them. Only add real reviews from real clients.</p>
+          <label>Their name<input name="name" required maxlength="80" placeholder="e.g. Sarah K."></label>
+          <label>Their business <span class="opt">(optional)</span><input name="business" maxlength="100" placeholder="e.g. Middleville Bakery"></label>
+          <label>What they wrote<textarea name="text" required rows="5" maxlength="1500"></textarea></label>
+          <div class="deal-fields">
+            <label>Stars <span class="opt">(optional)</span><select name="rating"><option value="">No stars</option>${[5, 4, 3, 2, 1].map((n) => `<option value="${n}">${n} star${n > 1 ? 's' : ''}</option>`).join('')}</select></label>
+            <label>Where it came from<select name="source">${SOURCES.map((s) => `<option>${s}</option>`).join('')}</select></label>
+          </div>
+          <label>Link to the original <span class="opt">(optional, e.g. the Google review)</span><input name="link" type="url" maxlength="300" placeholder="https://"></label>
+          <label class="check"><input type="checkbox" name="permission"><span>They said I can show this on my website</span></label>
+          <label class="check"><input type="checkbox" name="discounted"><span>They got a discount or free work from me <span class="opt">(adds a short note, which the FTC requires)</span></span></label>
+          <button class="btn btn-primary" type="submit">Add review</button>
+          <p class="form-status" id="reviewStatus" role="status">${esc(msg)}</p>
+        </form>
+        <div class="info">
+          <h3>Your reviews (${list.length})</h3>
+          ${list.length ? `<div class="review-admin-list">${list.map((r) => `
+            <div class="review-admin" data-id="${esc(r.id)}">
+              <div class="review-admin-top">
+                <b>${esc(r.name)}${r.business ? ` · <span>${esc(r.business)}</span>` : ''}</b>
+                <span class="pill-state ${r.published ? 'on' : ''}">${r.published ? 'On your site' : r.permission ? 'Hidden' : 'Needs permission'}</span>
+              </div>
+              ${r.rating ? `<div class="stars">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</div>` : ''}
+              <p>${esc(r.text)}</p>
+              <p class="muted small">${esc(r.source || '')}${r.discounted ? ' · Discounted work' : ''}${r.link ? ` · <a href="${esc(r.link)}" target="_blank" rel="noopener">original ↗</a>` : ''}</p>
+              <div class="review-admin-actions">
+                ${r.permission ? `<button class="btn btn-ghost btn-sm" data-act="toggle">${r.published ? 'Hide from site' : 'Show on site'}</button>`
+                  : `<button class="btn btn-ghost btn-sm" data-act="permit">They gave permission</button>`}
+                <button class="link danger" data-act="delete">Delete</button>
+              </div>
+            </div>`).join('')}</div>`
+          : '<p class="muted">No reviews yet. When a client sends you one, paste it in here.</p>'}
+        </div>
+      </div>`;
+
+    $('#reviewForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const f = e.target;
+      const body = { name: f.name.value, business: f.business.value, text: f.text.value, rating: f.rating.value || null,
+        source: f.source.value, link: f.link.value, permission: f.permission.checked, discounted: f.discounted.checked };
+      try {
+        const r = await api('/reviews', { method: 'POST', body });
+        showReviews(r.published ? "Added. It's on your homepage now." : 'Saved. It will stay hidden until they say you can show it.');
+      } catch (err) {
+        $('#reviewStatus').textContent = err.message;
+        $('#reviewStatus').className = 'form-status err';
+      }
+    });
+    detail.querySelectorAll('.review-admin [data-act]').forEach((btn) => btn.addEventListener('click', async () => {
+      const id = btn.closest('.review-admin').dataset.id;
+      const r = list.find((x) => x.id === id);
+      try {
+        if (btn.dataset.act === 'delete') {
+          if (!confirm(`Delete the review from ${r.name}?`)) return;
+          await api('/reviews/' + id, { method: 'DELETE' });
+        } else if (btn.dataset.act === 'permit') {
+          await api('/reviews/' + id, { method: 'PATCH', body: { permission: true, published: true } });
+        } else {
+          await api('/reviews/' + id, { method: 'PATCH', body: { published: !r.published } });
+        }
+        showReviews();
+      } catch (err) { alert(err.message); }
+    }));
+  }
+  $('#reviewsBtn').addEventListener('click', () => showReviews());
 
   // ---------------------------------------------------------------- boot
   api('/me').then(start).catch(() => showLogin());

@@ -336,3 +336,13 @@ details p { color: var(--muted); margin-top: 12px; }
   .about-text h2 { text-align: center; }
   .about-photo { width: 180px; height: 200px; font-size: 72px; margin: 0 auto; }
 }
+
+/* Client reviews */
+.review-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 22px; }
+.review-card { flex: 1 1 300px; max-width: 380px; margin: 0; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 28px; display: flex; flex-direction: column; gap: 14px; }
+.review-card .stars { color: #f5a524; letter-spacing: 2px; font-size: 18px; }
+.review-card blockquote { margin: 0; font-size: 17px; line-height: 1.6; color: var(--ink); white-space: pre-line; }
+.review-card figcaption { display: grid; font-size: 15px; margin-top: auto; }
+.review-card figcaption span { color: var(--muted); }
+.review-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--muted); }
+.review-meta a { color: var(--primary); font-weight: 600; }

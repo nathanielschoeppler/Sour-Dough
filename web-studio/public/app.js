@@ -129,6 +129,31 @@
       .observe($('#contact'));
   }
 
+  // ---------------------------------------------------------------- client reviews (added and published from the dashboard)
+  fetch('/api/reviews').then((r) => (r.ok ? r.json() : [])).then((list) => {
+    if (!Array.isArray(list) || !list.length) return;
+    const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
+    $('#reviewGrid').append(...list.map((r) => {
+      const card = el('figure', 'review-card');
+      if (r.rating) card.append(el('div', 'stars', '★'.repeat(r.rating) + '☆'.repeat(5 - r.rating)));
+      card.append(el('blockquote', '', r.text));
+      const cite = el('figcaption', '');
+      cite.append(el('b', '', r.name));
+      if (r.business) cite.append(el('span', '', r.business));
+      card.append(cite);
+      const meta = [];
+      if (r.discounted) meta.push(el('span', 'review-note', 'Received a discounted website'));
+      if (r.link && /^https?:\/\//i.test(r.link)) {
+        const a = el('a', 'review-src', 'See it on ' + (r.source || 'the original site') + ' ↗');
+        a.href = r.link; a.target = '_blank'; a.rel = 'noopener nofollow';
+        meta.push(a);
+      } else if (['Google', 'Facebook'].includes(r.source)) meta.push(el('span', 'review-src', r.source + ' review'));
+      if (meta.length) { const m = el('div', 'review-meta'); m.append(...meta); card.append(m); }
+      return card;
+    }));
+    $('#reviews').hidden = false;
+  }).catch(() => {});
+
   // ---------------------------------------------------------------- about photo: shows public/about-photo.jpg once it exists
   const photo = $('#aboutPhoto');
   if (photo) {
