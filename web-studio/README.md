@@ -15,6 +15,10 @@ A complete website for a web design business, built around a **free personal web
    and phone views). It also has a **reply email already drafted** from the findings. Edit it,
    attach a screenshot of the concept, and send. You can track each request
    (New → Reviewing → Replied → Won/Lost) and keep private notes.
+4. **You quote and build.** Every reply draft offers your build packages. People who already
+   know they want a site can skip the review and use the **"Get a quote"** form (it asks what
+   they need, when, and which package). Type the price you quoted into each request; the
+   dashboard totals what you've won and what's still out for a decision.
 
 The dashboard also has an "Audit any website" box for checking prospects you find yourself.
 
@@ -39,7 +43,7 @@ If you don't set `ADMIN_PASSWORD`, a temporary one is printed when the server st
 | Business name ("Thornapple Web Co.") | Find & replace in `public/index.html`, `public/admin/`, and `server.js` |
 | "Ideas within 2 business days" promise | `public/index.html` and `public/app.js` |
 | Email in the footer | `public/index.html`, search `hello@example.com` |
-| Prices & packages | `public/index.html`, the `PRICING` section (also the budget dropdown in `CONTACT`) |
+| Prices & packages | `public/index.html`: the `PRICING` section, the package dropdown in `CONTACT`, and the cost FAQ. Also `PACKAGES` at the top of `public/admin/admin.js`, which the reply drafts quote from |
 | Colors | Top of `public/styles.css` (`--primary`, `--primary-2`, `--pink`) |
 | Website URL for Google | `public/index.html`, the `"url"` in the `ld+json` block |
 

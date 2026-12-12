@@ -137,10 +137,10 @@ async function runAudit(lead) {
 
 async function notify(lead) {
   const lines = [
-    `New website review request from ${lead.name}`,
+    `New ${lead.source === 'quote' ? 'quote' : 'website review'} request from ${lead.name}`,
     `Email: ${lead.email}`, lead.phone && `Phone: ${lead.phone}`, lead.business && `Business: ${lead.business}`,
     `Website: ${lead.website || '(none yet)'}`, lead.need && `Looking for: ${lead.need}`,
-    lead.budget && `Budget: ${lead.budget}`, lead.message && `Message: ${lead.message}`,
+    lead.budget && `Package: ${lead.budget}`, lead.timeline && `Timeline: ${lead.timeline}`, lead.message && `Message: ${lead.message}`,
   ].filter(Boolean);
   if (process.env.LEAD_WEBHOOK_URL) {
     fetch(process.env.LEAD_WEBHOOK_URL, {
@@ -156,7 +156,7 @@ async function notify(lead) {
         from: process.env.NOTIFY_FROM || 'Website Requests <onboarding@resend.dev>',
         to: [process.env.NOTIFY_EMAIL],
         reply_to: lead.email,
-        subject: `New review request: ${lead.website || lead.name}`,
+        subject: `New ${lead.source === 'quote' ? 'quote' : 'review'} request: ${lead.website || lead.name}`,
         text: lines.join('\n') + '\n\nOpen your dashboard to see the audit: /admin/',
       }),
     }).then((r) => { if (!r.ok) console.error('[email] Resend responded', r.status); })
@@ -203,10 +203,12 @@ async function handleLead(req, res) {
     website,
     need: clip(b.need, 60),
     budget: clip(b.budget, 60),
+    timeline: clip(b.timeline, 60),
     message: clip(b.message, 4000),
     source: clip(b.source, 30),
     status: 'new',
     notes: '',
+    quote: null,
     audit: website ? { status: 'queued' } : null,
   };
   if (!lead.name) return json(res, 400, { error: 'Please include your name.' });
@@ -269,6 +271,12 @@ async function handleAdmin(req, res, pathname) {
       const b = await readJson(req);
       if (['new', 'reviewing', 'replied', 'won', 'lost'].includes(b.status)) lead.status = b.status;
       if (typeof b.notes === 'string') lead.notes = b.notes.slice(0, 10_000);
+      if (b.quote === null || b.quote === '') lead.quote = null;
+      else if (b.quote !== undefined) {
+        const q = Math.round(Number(b.quote));
+        if (!Number.isFinite(q) || q < 0 || q > 10_000_000) return json(res, 400, { error: 'Enter the price as a number.' });
+        lead.quote = q;
+      }
       await saveLeads();
       return json(res, 200, lead);
     }

@@ -137,7 +137,7 @@
       await postLead(data);
       f.reset();
       status.className = 'form-status ok';
-      status.textContent = "Thanks! We'll be in touch within one business day.";
+      status.textContent = "Thanks! We'll be in touch within one business day to talk about your quote.";
     } catch (err) {
       status.className = 'form-status err';
       status.textContent = err.message;
