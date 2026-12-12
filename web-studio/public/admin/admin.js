@@ -8,6 +8,11 @@
   const STUDIO = 'Thornapple Web Co.';
   // Keep these in step with the pricing section of the public site.
   const PACKAGES = { Starter: 1200, Growth: 2800, Premium: 5500 };
+  const PAYMENT_TERMS = {
+    Starter: 'half to get started and half when the site is ready, before it goes live',
+    Growth: 'half to get started and half when the site is ready, before it goes live',
+    Premium: '40% to get started, 30% when you approve the design, and 30% before launch',
+  };
   const money = (n) => '$' + Number(n).toLocaleString('en-US');
 
   let leads = [];
@@ -298,7 +303,7 @@
     const first = (lead.name || '').trim().split(/\s+/)[0] || 'there';
     const domain = domainOf(lead.website);
     const pkg = Object.keys(PACKAGES).find((k) => (lead.budget || '').startsWith(k)) || (lead.website ? 'Growth' : 'Starter');
-    const pitch = `If you'd like us to handle it, we design and build websites at a fixed price, and you get a written quote before any work starts. Based on what you've told me, our ${pkg} package (from ${money(PACKAGES[pkg])}) looks like the right fit.\n\n`;
+    const pitch = `If you'd like us to handle it, we design and build websites at a fixed price, and you get a written quote before any work starts. Based on what you've told me, our ${pkg} package (from ${money(PACKAGES[pkg])}) looks like the right fit. Payment is split into parts: ${PAYMENT_TERMS[pkg]}.\n\n`;
     let text;
     if (!lead.website) {
       subj.value = `Your new website`;

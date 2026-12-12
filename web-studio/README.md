@@ -44,6 +44,7 @@ If you don't set `ADMIN_PASSWORD`, a temporary one is printed when the server st
 | "Ideas within 2 business days" promise | `public/index.html` and `public/app.js` |
 | Email in the footer | `public/index.html`, search `hello@example.com` |
 | Prices & packages | `public/index.html`: the `PRICING` section, the package dropdown in `CONTACT`, and the cost FAQ. Also `PACKAGES` at the top of `public/admin/admin.js`, which the reply drafts quote from |
+| Payment terms (50/50; Premium 40/30/30) | `public/index.html`: the line under the packages and the payments FAQ. Also `PAYMENT_TERMS` in `public/admin/admin.js` |
 | Colors | Top of `public/styles.css` (`--primary`, `--primary-2`, `--pink`) |
 | Website URL for Google | `public/index.html`, the `"url"` in the `ld+json` block |
 
