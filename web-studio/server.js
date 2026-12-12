@@ -1,4 +1,4 @@
-// Brightframe Studio website + private admin with website audits. Zero dependencies.
+// Thornapple Web Co. website + private admin with website audits. Zero dependencies.
 //   npm start            -> http://localhost:3000        (public site)
 //                           http://localhost:3000/admin/ (your private dashboard)
 //
@@ -314,4 +314,4 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, () => console.log(`Brightframe Studio running at http://localhost:${PORT}  (admin: /admin/)`));
+server.listen(PORT, () => console.log(`Thornapple Web Co. running at http://localhost:${PORT}  (admin: /admin/)`));

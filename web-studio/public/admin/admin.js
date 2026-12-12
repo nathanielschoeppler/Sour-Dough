@@ -5,7 +5,7 @@
   const tone = (n) => (n >= 80 ? 'good' : n >= 55 ? 'ok' : 'bad');
   const domainOf = (u) => String(u || '').replace(/^https?:\/\//i, '').replace(/^www\./i, '').replace(/\/.*$/, '');
   const STATUSES = [['new', 'New'], ['reviewing', 'Reviewing'], ['replied', 'Replied'], ['won', 'Won'], ['lost', 'Lost']];
-  const STUDIO = 'Brightframe Studio';
+  const STUDIO = 'Thornapple Web Co.';
 
   let leads = [];
   let filter = 'all';

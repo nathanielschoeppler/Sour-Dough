@@ -1,8 +1,8 @@
 {
-  "name": "brightframe-studio",
+  "name": "thornapple-web-co",
   "version": "1.0.0",
   "private": true,
-  "description": "Web design studio website with a free instant website audit and redesign preview.",
+  "description": "Thornapple Web Co.: web design for West Michigan small businesses, with free website review requests and a private audit dashboard.",
   "type": "module",
   "main": "server.js",
   "scripts": {

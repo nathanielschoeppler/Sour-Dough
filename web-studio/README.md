@@ -1,4 +1,4 @@
-# Brightframe Studio: web design business site + private website review dashboard
+# Thornapple Web Co.: web design business site + private website review dashboard
 
 A complete website for a web design business, built around a **free personal website review**:
 
@@ -36,7 +36,7 @@ If you don't set `ADMIN_PASSWORD`, a temporary one is printed when the server st
 
 | What | Where |
 |---|---|
-| Business name ("Brightframe Studio") | Find & replace in `public/index.html`, `public/admin/`, and `server.js` |
+| Business name ("Thornapple Web Co.") | Find & replace in `public/index.html`, `public/admin/`, and `server.js` |
 | "Ideas within 2 business days" promise | `public/index.html` and `public/app.js` |
 | Email in the footer | `public/index.html`, search `hello@example.com` |
 | Prices & packages | `public/index.html`, the `PRICING` section (also the budget dropdown in `CONTACT`) |
