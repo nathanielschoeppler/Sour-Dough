@@ -1,19 +1,22 @@
-# Brightframe Studio: web design business site + free website audit
+# Brightframe Studio: web design business site + private website review dashboard
 
-A complete website for a web design business, built around a lead magnet:
-visitors type in their web address and get:
+A complete website for a web design business, built around a **free personal website review**:
 
-1. **An instant audit.** 35+ checks in six areas (speed, search/SEO, mobile & accessibility,
-   trust & security, leads & conversion, design & modernity). The report has an overall score
-   out of 100, a "fix these first" list, and a plain-English explanation and fix for every issue.
-2. **A redesign preview.** A homepage concept built automatically from *their* business:
-   their name, brand colors, logo, photos, services, phone and email. It comes in three
-   styles (Modern, Bold, Classic), with desktop and phone views.
+1. **Visitors request a review.** They enter their web address, then their name, email,
+   phone (optional), business name and what they're looking for (improve, redesign, brand-new
+   site). People without a website can request one too. They see no results on the spot,
+   just "Thanks, we'll email you ideas within 2 business days."
+2. **Their site is audited automatically, privately.** As soon as a request comes in, the
+   server checks the site against 35+ best practices (speed, Google visibility, mobile,
+   trust, lead capture, design) and builds a redesign concept from their own name, colors,
+   photos and services. Only you can see it.
+3. **You review it and reply.** Your dashboard at `/admin/` lists every request with its score.
+   Open one to see their details, the full audit, and the redesign concept (3 styles, desktop
+   and phone views). It also has a **reply email already drafted** from the findings. Edit it,
+   attach a screenshot of the concept, and send. You can track each request
+   (New → Reviewing → Replied → Won/Lost) and keep private notes.
 
-Every report ends with "Book my free call" / "I want this website" buttons that fill in the
-contact form with their site and score, so you know who's interested and what they need.
-
-The rest of the page covers your services, your process, pricing packages, an FAQ and the contact form.
+The dashboard also has an "Audit any website" box for checking prospects you find yourself.
 
 ## Run it
 
@@ -21,24 +24,34 @@ Needs Node.js 18 or newer. No packages to install.
 
 ```bash
 cd web-studio
-npm start          # http://localhost:3000
+ADMIN_PASSWORD=pick-a-strong-password npm start
 ```
+
+- Public site: http://localhost:3000
+- Your dashboard: http://localhost:3000/admin/
+
+If you don't set `ADMIN_PASSWORD`, a temporary one is printed when the server starts.
 
 ## Make it yours
 
 | What | Where |
 |---|---|
-| Business name ("Brightframe Studio") | Find & replace in `public/index.html` and `server.js` |
+| Business name ("Brightframe Studio") | Find & replace in `public/index.html`, `public/admin/`, and `server.js` |
+| "Ideas within 2 business days" promise | `public/index.html` and `public/app.js` |
 | Email in the footer | `public/index.html`, search `hello@example.com` |
 | Prices & packages | `public/index.html`, the `PRICING` section (also the budget dropdown in `CONTACT`) |
 | Colors | Top of `public/styles.css` (`--primary`, `--primary-2`, `--pink`) |
 | Website URL for Google | `public/index.html`, the `"url"` in the `ld+json` block |
 
-## Leads
+## Getting notified of new requests
 
-Contact form submissions are saved to `data/leads.jsonl` (one per line, git-ignored).
-To get them by email or Slack as they arrive, set `LEAD_WEBHOOK_URL` to a Zapier, Make or Slack
-incoming-webhook URL.
+Requests are saved to `data/leads.json`, with audits in `data/audits/` (git-ignored, since
+they hold customers' contact details). To hear about new requests right away, set either:
+
+- `LEAD_WEBHOOK_URL`: a Zapier, Make or Slack incoming-webhook URL (Zapier can forward it to your email or phone), or
+- `RESEND_API_KEY` + `NOTIFY_EMAIL`: emails you each request via [resend.com](https://resend.com) (free tier).
+  Replying to that email goes straight to the customer. *(This hookup hasn't been tested against
+  Resend's live service yet. Send yourself a test request after setting it up.)*
 
 ## Going live
 
@@ -47,7 +60,10 @@ people's websites. Any Node host works. For example, on Render (free tier):
 
 1. New → Web Service → connect this repo.
 2. Root directory: `web-studio`, Build command: *(leave empty)*, Start command: `npm start`.
-3. Environment: `TRUST_PROXY=1` (and `LEAD_WEBHOOK_URL` if you want lead alerts).
+3. Environment: `ADMIN_PASSWORD`, `TRUST_PROXY=1`, and a notification option from above.
+4. **Add a persistent disk** mounted at `/opt/render/project/src/web-studio/data` (Render → Disks).
+   Without one, saved requests are wiped every time the server restarts or redeploys. Your
+   email/webhook notifications would still have them, but the dashboard wouldn't.
 
 Railway, Fly.io and a basic VPS work the same way.
 
@@ -56,14 +72,16 @@ can take about 30 seconds. A paid plan (~$7/mo) keeps it awake.
 
 ## How it works
 
+- `server.js` saves requests, runs each audit in the background, and serves the dashboard API.
+  The dashboard is behind a password login (sessions last 7 days, 6 tries per 15 minutes);
+  the audit tool isn't publicly accessible at all.
 - `lib/analyze.js` fetches the page (15 s timeout, 3 MB cap, max 5 redirects), plus `robots.txt`,
   `sitemap.xml` and up to 3 of the site's stylesheets for brand colors. It runs the checks and
   pulls out the brand details. If someone types `site.com` and HTTPS fails, it retries over
   plain HTTP, since outdated sites often have no HTTPS.
-- `public/mockup.js` turns those brand details into the redesign concept. The concept is shown
-  in a sandboxed iframe with scripts turned off.
-- `server.js` serves the site, rate-limits audits (8 a minute per visitor) and caches
-  results for 10 minutes.
+- `public/mockup.js` turns those brand details into the redesign concept (shown in a sandboxed
+  iframe with scripts turned off). `public/report.js` draws the report; `public/admin/` is the dashboard.
+- Request forms are rate-limited (5 a minute per visitor) and have a hidden spam trap for bots.
 - Safety: the server refuses to fetch private or internal network addresses (localhost,
   10.x, 192.168.x, cloud metadata and so on), so the audit tool can't be used to probe your server.
   Set `ALLOW_PRIVATE_HOSTS=1` only for local testing.

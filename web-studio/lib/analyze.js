@@ -505,7 +505,7 @@ export async function analyzeSite(input) {
   else if (/width\s*=\s*\d/.test(viewport)) { vpStatus = 'fail'; vpDetail = `The viewport is locked to a fixed width (${viewport}), so it won't adapt to phones.`; }
   else if (/user-scalable\s*=\s*(no|0)|maximum-scale\s*=\s*1(\.0)?\b/i.test(viewport)) { vpStatus = 'warn'; vpDetail = 'The page stops visitors from zooming in, which is hard for people with low vision.'; }
   add('mobile', 'viewport', 'Mobile-friendly setup', vpStatus, vpDetail,
-    'Use a responsive design with <meta name="viewport" content="width=device-width, initial-scale=1">. Over 60% of visits come from phones.', 4);
+    'Rebuild the layout so it automatically adapts to phone screens (a "responsive" design). Over 60% of website visits come from phones.', 4);
 
   const noAlt = imgs.filter((i) => !('alt' in i)).length;
   add('mobile', 'alt-text', 'Image descriptions (alt text)',
@@ -516,7 +516,7 @@ export async function analyzeSite(input) {
   add('mobile', 'lang', 'Page language',
     htmlAttrs.lang ? 'pass' : 'warn',
     htmlAttrs.lang ? `Language is declared (${htmlAttrs.lang}).` : 'The page does not declare its language.',
-    'Add lang="en" (or your language) to the <html> tag so screen readers pronounce it correctly.', 1);
+    'Declare the page language in the code so screen readers pronounce it correctly. It is a one-line fix.', 1);
 
   const fieldInputs = inputs.filter((i) => !/^(hidden|submit|button|image|reset)$/i.test(i.type || ''));
   const unlabeled = fieldInputs.filter((i) => !(i.id && labels.includes(i.id)) && !i['aria-label'] && !i['aria-labelledby'] && !i.title).length;

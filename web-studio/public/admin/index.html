@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Dashboard | Brightframe Studio</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body class="admin">
+  <!-- Login -->
+  <div class="login" id="login" hidden>
+    <form class="login-card" id="loginForm">
+      <a href="/" class="logo"><span class="logo-mark" aria-hidden="true"></span>Brightframe<span class="logo-light">Studio</span></a>
+      <h1>Dashboard</h1>
+      <label>Password<input type="password" name="password" autocomplete="current-password" required autofocus></label>
+      <button class="btn btn-primary" type="submit">Log in</button>
+      <p class="form-status err" id="loginError"></p>
+    </form>
+  </div>
+
+  <!-- App -->
+  <div class="app" id="app" hidden>
+    <header class="topbar">
+      <a href="/" class="logo" target="_blank"><span class="logo-mark" aria-hidden="true"></span>Brightframe<span class="logo-light">Dashboard</span></a>
+      <form class="quick-audit" id="quickAudit">
+        <input name="url" placeholder="Audit any website, e.g. a prospect's site…" aria-label="Website to audit">
+        <button class="btn btn-ghost btn-sm" type="submit">Run audit</button>
+      </form>
+      <button class="btn btn-ghost btn-sm" id="logoutBtn">Log out</button>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="filters" id="filters"></div>
+        <div class="lead-list" id="leadList"></div>
+      </aside>
+      <main class="detail" id="detail">
+        <div class="empty">
+          <div class="empty-icon">📬</div>
+          <h2>No request selected</h2>
+          <p>New review requests from your website show up on the left. Each website is audited automatically, so the findings are ready when you open it.</p>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="/mockup.js"></script>
+  <script src="/report.js"></script>
+  <script src="/admin/admin.js"></script>
+</body>
+</html>
