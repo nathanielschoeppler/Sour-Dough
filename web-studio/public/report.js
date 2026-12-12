@@ -32,7 +32,8 @@
     return { ...brand, logo: logoOk ? brand.logo : null, photos: (brand.photos || []).filter((_, i) => photoOk[i]) };
   }
 
-  function render(root, d) {
+  function render(root, d, opts = {}) {
+    const you = opts.audience === 'customer'; // wording for the business owner's own review page
     const issues = d.checks.filter((c) => c.status !== 'pass').length;
     const s = d.stats;
     const byId = Object.fromEntries(d.checks.map((c) => [c.id, c]));
@@ -73,18 +74,18 @@
 
       <div class="panel priorities">
         <h3>Top things to fix</h3>
-        <p class="muted">The biggest wins for this business, worst first. Lead with these when you reply.</p>
+        <p class="muted">${you ? 'The changes that would make the biggest difference, most important first.' : 'The biggest wins for this business, worst first. Lead with these when you reply.'}</p>
         ${d.priorities.length
           ? `<ol>${d.priorities.map((id) => byId[id]).map((c) => `<li class="${c.status}"><div><b>${esc(c.title)}</b><span>${esc(c.detail)} ${esc(c.fix)}</span></div></li>`).join('')}</ol>`
-          : '<span class="none">No major issues found. Pitch fresher design and copy instead.</span>'}
+          : `<span class="none">${you ? 'No major issues found. The biggest gains now would come from a fresher design and sharper wording.' : 'No major issues found. Pitch fresher design and copy instead.'}</span>`}
       </div>
 
       <div class="preview-block">
         <div class="preview-head">
           <div>
             <span class="eyebrow">Redesign concept</span>
-            <h2>What their new site could look like</h2>
-            <p class="muted">Built from their own name, colors, photos and services. Open it full-size to screenshot it for your reply.</p>
+            <h2>${you ? 'What your new site could look like' : 'What their new site could look like'}</h2>
+            <p class="muted">${you ? 'A quick concept built from your own name, colors, photos and services: a starting point for ideas, not a finished design.' : 'Built from their own name, colors, photos and services. Open it full-size to screenshot it for your reply.'}</p>
           </div>
           <div class="preview-controls">
             <div class="seg" role="tablist" aria-label="Design style">

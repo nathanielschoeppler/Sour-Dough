@@ -730,6 +730,8 @@ export async function analyzeSite(input) {
       https: isHttps,
     },
     brand,
+    // A slice of the page's own words, so the reply can be specific to this business
+    content: { excerpt: bodyText.replace(/\s+/g, ' ').trim().slice(0, 3000) },
   };
 }
 

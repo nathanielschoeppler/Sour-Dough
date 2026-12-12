@@ -2,7 +2,7 @@
 <title>Illustrated map of the Thornapple River, West Michigan</title>
 <style>
   .grid{stroke:#fff;stroke-opacity:.035;stroke-width:1;fill:none}
-  .topo{fill:none;stroke:#a5b4fc;stroke-opacity:.10;stroke-width:1}
+  .topo{fill:none;stroke:#5eead4;stroke-opacity:.10;stroke-width:1}
   .road{fill:none;stroke:#fff;stroke-opacity:.12;stroke-width:1.5;stroke-dasharray:7 7}
   .grand{fill:none;stroke:#60a5fa;stroke-opacity:.38;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
   .glow{fill:none;stroke:#2dd4bf;stroke-opacity:.45;stroke-width:12;stroke-linecap:round;filter:url(#blur)}

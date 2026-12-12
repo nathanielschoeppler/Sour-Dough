@@ -1,0 +1,31 @@
+/* Customer review page (/r/...) */
+.review-page { background: var(--bg-2); }
+.review-page .nav { position: sticky; top: 0; z-index: 10; }
+.review-page .nav-inner { justify-content: space-between; }
+.preview-banner { background: #fef3c7; color: #92400e; text-align: center; font-weight: 700; font-size: 14px; padding: 10px 16px; }
+.rv-hero { background: #051418; color: #fff; padding: 64px 0 56px; position: relative; overflow: hidden; }
+.rv-hero::before { content: ''; position: absolute; inset: 0; background: url('/thornapple-map-plain.svg') center / cover no-repeat; opacity: .35; }
+.rv-hero .container { position: relative; }
+.rv-kicker { color: #99f6e4; font-weight: 700; font-size: 14px; margin-bottom: 12px; }
+.rv-hero h1 { font-size: clamp(32px, 5vw, 50px); line-height: 1.08; margin-bottom: 18px; }
+.rv-summary { font-size: 18px; color: rgba(255, 255, 255, .82); max-width: 68ch; }
+.rv-ideas { padding: 48px 0 8px; }
+.rv-ideas h2 { font-size: clamp(26px, 3.2vw, 34px); margin-bottom: 20px; }
+.rv-list { list-style: none; counter-reset: idea; display: grid; gap: 14px; }
+.rv-list li { counter-increment: idea; position: relative; background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 20px 22px 20px 70px; }
+.rv-list li::before { content: counter(idea); position: absolute; left: 20px; top: 18px; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-weight: 800; color: #fff; background: var(--primary); }
+.rv-list b { display: block; font-size: 17px; margin-bottom: 4px; }
+.rv-list p { color: var(--muted); }
+#reportRoot { padding: 40px 0; }
+.rv-cta { background: #051418; color: #fff; padding: 64px 0; text-align: center; }
+.rv-cta h2 { font-size: clamp(28px, 4vw, 40px); margin-bottom: 14px; }
+.rv-cta p { color: rgba(255, 255, 255, .8); font-size: 17px; margin-inline: auto; max-width: 64ch; }
+.rv-cta-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin: 28px 0 16px; }
+.rv-contact { font-size: 15px; }
+.rv-missing { padding: 96px 0; text-align: center; }
+.rv-missing h1 { font-size: 34px; margin-bottom: 12px; }
+.rv-missing a { color: var(--primary); font-weight: 700; }
+@media (max-width: 640px) {
+  .rv-list li { padding: 18px 18px 18px 62px; }
+  .rv-list li::before { left: 16px; }
+}

@@ -1,20 +1,13 @@
 (function () {
   const $ = (s, el = document) => el.querySelector(s);
-  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const tone = (n) => (n >= 80 ? 'good' : n >= 55 ? 'ok' : 'bad');
   const domainOf = (u) => String(u || '').replace(/^https?:\/\//i, '').replace(/^www\./i, '').replace(/\/.*$/, '');
-  const STATUSES = [['new', 'New'], ['reviewing', 'Reviewing'], ['replied', 'Replied'], ['won', 'Won'], ['lost', 'Lost']];
-  const STUDIO = 'Thornapple Web Co.';
-  // Keep these in step with the pricing section of the public site.
-  const PACKAGES = { Starter: 1200, Growth: 2800, Premium: 5500 };
-  const PAYMENT_TERMS = {
-    Starter: 'half to get started and half when the site is ready, before it goes live',
-    Growth: 'half to get started and half when the site is ready, before it goes live',
-    Premium: '40% to get started, 30% when you approve the design, and 30% before launch',
-  };
   const money = (n) => '$' + Number(n).toLocaleString('en-US');
+  const STATUSES = [['new', 'New'], ['reviewing', 'Reviewing'], ['replied', 'Replied'], ['won', 'Won'], ['lost', 'Lost']];
+  const LINK = '{{REVIEW_LINK}}';
 
+  let config = { builds: [], aiReady: false, emailReady: false, siteUrl: location.origin };
   let leads = [];
   let filter = 'all';
   let selected = null;
@@ -58,30 +51,59 @@
     showLogin();
   });
 
+  let started = false;
   async function start() {
     $('#login').hidden = true;
     $('#app').hidden = false;
+    config = await api('/config').catch(() => config);
+    renderSetup();
     await loadLeads();
     const id = location.hash.slice(1);
     if (id && leads.some((l) => l.id === id)) select(id);
-    setInterval(() => loadLeads().catch(() => {}), 30_000); // pick up new requests
+    if (!started) setInterval(() => loadLeads().catch(() => {}), 30_000); // pick up new requests
+    started = true;
+  }
+
+  function renderSetup() {
+    const row = (ok, on, off) => `<li class="${ok ? 'ok' : 'off'}"><span>${ok ? '✓' : '!'}</span>${ok ? on : off}</li>`;
+    const box = $('#setup');
+    if (!box) return;
+    box.innerHTML = `<h3>How your dashboard is set up</h3><ul>
+      ${row(config.aiReady, 'Claude writes each reply for you', 'Replies use the built-in template. Add <code>ANTHROPIC_API_KEY</code> to have Claude write them.')}
+      ${row(config.emailReady, 'You can send replies straight from here', 'Sending from here is off. Add <code>RESEND_API_KEY</code> and <code>MAIL_FROM</code>, or use "Open in my email app".')}
+      ${row(config.notifyTo, `New-request alerts go to ${esc(config.notifyTo)}`, 'No request alerts yet. Add <code>BUSINESS_EMAIL</code> (or <code>NOTIFY_EMAIL</code>).')}
+    </ul>`;
   }
 
   // ---------------------------------------------------------------- list
   async function loadLeads() {
-    leads = await api('/leads');
+    const fresh = await api('/leads');
+    // keep the same objects for leads already on screen
+    const byId = Object.fromEntries(leads.map((l) => [l.id, l]));
+    leads = fresh.map((f) => (byId[f.id] ? Object.assign(byId[f.id], f) : f));
     renderList();
+  }
+
+  function draftPill(l) {
+    if (l.sent) return '<span class="flow-pill sent">Sent</span>';
+    const d = l.draft || {};
+    if (d.status === 'done') return '<span class="flow-pill ready">Ready to send</span>';
+    if (d.status === 'running' || d.status === 'queued') return '<span class="flow-pill working">Writing…</span>';
+    if (d.status === 'error') return '<span class="flow-pill none">Needs a draft</span>';
+    return '';
   }
 
   function renderList() {
     const counts = Object.fromEntries(STATUSES.map(([k]) => [k, leads.filter((l) => l.status === k).length]));
     $('#filters').innerHTML = [['all', 'All', leads.length], ...STATUSES.map(([k, l]) => [k, l, counts[k]])]
       .map(([k, label, n]) => `<button data-f="${k}" aria-pressed="${filter === k}">${label}<i>${n}</i></button>`).join('');
-    const won = leads.filter((l) => l.status === 'won' && l.quote);
-    const open = leads.filter((l) => !['won', 'lost'].includes(l.status) && l.quote);
-    const sum = (a) => a.reduce((t, l) => t + l.quote, 0);
-    $('#pipeline').innerHTML = `<div><span>Won</span><b>${money(sum(won))}</b><small>${won.length} build${won.length === 1 ? '' : 's'}</small></div>`
-      + `<div><span>Quoted, not decided</span><b>${money(sum(open))}</b><small>${open.length} quote${open.length === 1 ? '' : 's'}</small></div>`;
+    const won = leads.filter((l) => l.status === 'won');
+    const open = leads.filter((l) => !['won', 'lost'].includes(l.status) && (l.quote || l.monthly));
+    const sum = (a, k) => a.reduce((t, l) => t + (l[k] || 0), 0);
+    $('#pipeline').innerHTML =
+      `<div><span>Won</span><b>${money(sum(won, 'quote'))}</b><small>one-time</small></div>` +
+      `<div><span>Monthly</span><b>${money(sum(won, 'monthly'))}</b><small>per month</small></div>` +
+      `<div><span>Waiting</span><b>${sum(open, 'quote') || !sum(open, 'monthly') ? money(sum(open, 'quote')) : money(sum(open, 'monthly')) + '/mo'}</b><small>${open.length} quote${open.length === 1 ? '' : 's'}${sum(open, 'quote') && sum(open, 'monthly') ? ' + ' + money(sum(open, 'monthly')) + '/mo' : ''}</small></div>`;
     const shown = filter === 'all' ? leads : leads.filter((l) => l.status === filter);
     $('#leadList').innerHTML = shown.length
       ? shown.map((l) => {
@@ -90,14 +112,15 @@
             : a?.status === 'done' ? `<span class="score-badge ${tone(a.score)}">${a.score}</span>`
             : a?.status === 'error' ? '<span class="score-badge none">Audit failed</span>'
             : '<span class="score-badge none">Auditing…</span>';
+          const price = [l.quote && money(l.quote), l.monthly && money(l.monthly) + '/mo'].filter(Boolean).join(' + ');
           return `<button class="lead ${l.id === selected ? 'active' : ''}" data-id="${l.id}">
             <b>${l.status === 'new' ? '<span class="dot"></span>' : ''}${esc(l.business || l.name)}</b>
             <span class="when">${timeAgo(l.at)}</span>
             <span class="site">${esc(l.website ? domainOf(l.website) : l.email)}</span>
-            <span class="meta">${badge}${l.source === 'quote' ? '<span class="src-pill">Quote</span>' : ''}${l.quote ? `<span class="price-pill">${money(l.quote)}</span>` : ''}<span class="status-pill ${l.status}">${esc(l.status)}</span></span>
+            <span class="meta">${badge}${draftPill(l)}${l.source === 'quote' ? '<span class="src-pill">Quote</span>' : ''}${price ? `<span class="price-pill">${price}</span>` : ''}<span class="status-pill ${l.status}">${esc(l.status)}</span></span>
           </button>`;
         }).join('')
-      : `<div class="list-empty">${leads.length ? 'Nothing here.' : 'No requests yet. When someone fills out the form on your website, it shows up here.'}</div>`;
+      : `<div class="list-empty">${leads.length ? 'Nothing here.' : 'No requests yet. When someone fills out a form on your website, it shows up here with the audit done and your reply already written.'}</div>`;
   }
 
   $('#filters').addEventListener('click', (e) => {
@@ -109,6 +132,16 @@
   $('#leadList').addEventListener('click', (e) => {
     const b = e.target.closest('.lead');
     if (b) select(b.dataset.id);
+  });
+
+  $('#exportBtn').addEventListener('click', () => {
+    const cols = ['at', 'name', 'email', 'phone', 'business', 'website', 'score', 'need', 'budget', 'timeline', 'status', 'quote', 'monthly', 'notes'];
+    const cell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const rows = leads.map((l) => cols.map((c) => cell(c === 'score' ? l.audit?.score : l[c])).join(','));
+    const blob = new Blob([[cols.join(','), ...rows].join('\n')], { type: 'text/csv' });
+    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `requests-${new Date().toLocaleDateString('en-CA')}.csv` });
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   });
 
   function timeAgo(iso) {
@@ -137,8 +170,11 @@
     detail.scrollTop = 0;
     window.scrollTo(0, 0);
     wireLead(lead);
+    renderReply(lead);
     loadAudit(lead);
   }
+
+  const reviewLink = (l) => `${config.siteUrl}/r/${l.reviewToken}`;
 
   function leadHtml(l) {
     const phoneHref = l.phone ? 'tel:' + l.phone.replace(/[^\d+]/g, '') : '';
@@ -155,6 +191,8 @@
         </div>
       </div>
 
+      <div class="info reply" id="replyCard"></div>
+
       <div class="info-grid">
         <div class="info">
           <h3>Contact</h3>
@@ -169,25 +207,15 @@
           ${l.message ? `<div class="message">${esc(l.message)}</div>` : ''}
         </div>
         <div class="info">
-          <h3>Build price <span class="saved" id="priceSaved">Saved ✓</span></h3>
-          <label class="price-field"><span>$</span><input id="quoteInput" type="number" min="0" step="50" inputmode="numeric" placeholder="What you quoted them" value="${l.quote ?? ''}"></label>
-          <p class="hint">Set the status to <b>Won</b> when they say yes, and it counts toward your total.</p>
-          <h3>Your notes <span class="saved" id="savedMark">Saved ✓</span></h3>
-          <textarea id="notes" rows="6" placeholder="Private notes: call outcome, ideas, follow-up date…">${esc(l.notes)}</textarea>
-        </div>
-      </div>
-
-      <div class="info reply">
-        <div class="reply-head">
-          <h3>Reply with your ideas</h3>
-          <div class="reply-actions">
-            <button class="btn btn-ghost btn-sm" id="copyBtn">Copy</button>
-            <button class="btn btn-primary btn-sm" id="emailBtn">Open in my email app</button>
+          <h3>The deal <span class="saved" id="priceSaved">Saved ✓</span></h3>
+          <div class="deal-fields">
+            <label>One-time price<span class="price-field"><span>$</span><input id="quoteInput" type="number" min="0" step="50" inputmode="numeric" placeholder="0" value="${l.quote ?? ''}"></span></label>
+            <label>Monthly<span class="price-field"><span>$</span><input id="monthlyInput" type="number" min="0" step="1" inputmode="numeric" placeholder="0" value="${l.monthly ?? ''}"><span>/mo</span></span></label>
           </div>
+          <p class="hint">Fill in what you quoted. Set the status to <b>Won</b> when they say yes, and it counts toward your totals.</p>
+          <h3>Your notes <span class="saved" id="savedMark">Saved ✓</span></h3>
+          <textarea id="notes" rows="5" placeholder="Private notes: call outcome, follow-up date…">${esc(l.notes)}</textarea>
         </div>
-        <input id="replySubject" aria-label="Subject">
-        <textarea id="replyBody" aria-label="Email draft"></textarea>
-        <p class="hint">Drafted from the audit below. Edit it however you like. Tip: open the redesign concept full-size, screenshot it, and attach it to your email.</p>
       </div>
 
       <div id="auditArea"></div>`;
@@ -198,35 +226,25 @@
     let t;
     $('#notes').addEventListener('input', (e) => {
       clearTimeout(t);
-      t = setTimeout(() => updateLead(lead, { notes: e.target.value }).then(flashSaved), 600);
+      t = setTimeout(() => updateLead(lead, { notes: e.target.value }).then(() => flashSaved()), 600);
     });
-    let tq;
-    $('#quoteInput').addEventListener('input', (e) => {
-      clearTimeout(tq);
-      tq = setTimeout(() => updateLead(lead, { quote: e.target.value === '' ? null : Number(e.target.value) })
-        .then(() => { lead.quote = e.target.value === '' ? null : Math.round(Number(e.target.value)); renderList(); flashSaved('#priceSaved'); }), 600);
-    });
+    for (const [sel, key] of [['#quoteInput', 'quote'], ['#monthlyInput', 'monthly']]) {
+      let tq;
+      $(sel).addEventListener('input', (e) => {
+        clearTimeout(tq);
+        tq = setTimeout(() => updateLead(lead, { [key]: e.target.value === '' ? null : Number(e.target.value) })
+          .then(() => { renderList(); flashSaved('#priceSaved'); }).catch((err) => alert(err.message)), 600);
+      });
+    }
     $('#deleteBtn').addEventListener('click', async () => {
       if (!confirm(`Delete the request from ${lead.name}? This can't be undone.`)) return;
       await api('/leads/' + lead.id, { method: 'DELETE' });
       selected = null;
       history.replaceState(null, '', '#');
       $('#detail').innerHTML = '<div class="empty"><div class="empty-icon">🗑️</div><h2>Request deleted</h2></div>';
-      loadLeads();
+      leads = leads.filter((l) => l.id !== lead.id);
+      renderList();
     });
-    $('#copyBtn').addEventListener('click', async () => {
-      await navigator.clipboard.writeText(`Subject: ${$('#replySubject').value}\n\n${$('#replyBody').value}`);
-      $('#copyBtn').textContent = 'Copied ✓';
-      setTimeout(() => ($('#copyBtn') && ($('#copyBtn').textContent = 'Copy')), 1500);
-    });
-    $('#emailBtn').addEventListener('click', () => {
-      location.href = `mailto:${encodeURIComponent(lead.email)}?subject=${encodeURIComponent($('#replySubject').value)}&body=${encodeURIComponent($('#replyBody').value)}`;
-      if (['new', 'reviewing'].includes(lead.status)) {
-        updateLead(lead, { status: 'replied' });
-        $('#statusSel').value = 'replied';
-      }
-    });
-    setDraft(lead, null);
   }
 
   function flashSaved(sel = '#savedMark') {
@@ -242,6 +260,142 @@
     if (patch.status) renderList();
   }
 
+  // ---------------------------------------------------------------- the reply (drafted automatically)
+  function poll(lead) {
+    clearTimeout(pollTimer);
+    pollTimer = setTimeout(async () => {
+      if (selected !== lead.id) return;
+      const before = `${lead.draft?.status}|${lead.audit?.status}`;
+      await loadLeads().catch(() => {});
+      if (selected !== lead.id) return;
+      if (`${lead.draft?.status}|${lead.audit?.status}` !== before) {
+        renderReply(lead);
+        loadAudit(lead);
+      } else {
+        poll(lead);
+      }
+    }, 3000);
+  }
+
+  function renderReply(lead) {
+    const card = $('#replyCard');
+    if (!card) return;
+    const d = lead.draft || {};
+    if (!d.status || d.status === 'queued' || d.status === 'running') {
+      const what = lead.audit && lead.audit.status !== 'done' && lead.audit.status !== 'error' ? `Auditing ${esc(domainOf(lead.website))}` : (d.by === 'claude' || config.aiReady ? 'Claude is writing your reply' : 'Writing your reply');
+      card.innerHTML = `<div class="audit-state slim"><div class="spinner"></div><h3>${what}…</h3><p>Usually under a minute. You can leave this page; it'll be ready when you come back.</p></div>`;
+      poll(lead);
+      return;
+    }
+    if (d.status === 'error') {
+      card.innerHTML = `<div class="audit-state slim"><h3>No draft yet</h3><p>${esc(d.error || 'Something went wrong.')}</p><button class="btn btn-primary" id="redraftBtn">Write a new draft</button></div>`;
+      $('#redraftBtn').addEventListener('click', () => redraft(lead));
+      return;
+    }
+    const hasReview = lead.audit?.status === 'done';
+    const body = (d.body || '').split(LINK).join(reviewLink(lead));
+    const pkg = config.builds.find((b) => b.id === d.package);
+    const sent = lead.sent ? `<div class="sent-banner">✓ Sent ${esc(new Date(lead.sent.at).toLocaleString())}${lead.shared ? '. Their review page is live.' : ''}</div>` : '';
+    card.innerHTML = `
+      ${sent}
+      <div class="reply-head">
+        <div>
+          <h3>Your reply <span class="by-pill ${d.by}">${d.by === 'claude' ? 'Written by Claude' : 'Template'}</span>${d.edited ? ' <span class="by-pill edited">Edited</span>' : ''}<span class="saved" id="draftSaved">Saved ✓</span></h3>
+          <p class="hint">To: ${esc(lead.name)} &lt;${esc(lead.email)}&gt;. Read it over, change anything you like, then send.</p>
+        </div>
+      </div>
+      ${d.note ? `<p class="draft-note">${esc(d.note)}</p>` : ''}
+      <div class="reply-grid">
+        <div class="reply-main">
+          <input id="replySubject" aria-label="Subject" value="${esc(d.subject)}">
+          <textarea id="replyBody" aria-label="Email">${esc(body)}</textarea>
+          <div class="reply-actions">
+            ${config.emailReady ? `<button class="btn btn-primary" id="sendBtn">${lead.sent ? 'Send again' : 'Approve &amp; send'}</button>` : ''}
+            <button class="btn ${config.emailReady ? 'btn-ghost' : 'btn-primary'}" id="emailBtn">Open in my email app</button>
+            <button class="btn btn-ghost" id="copyBtn">Copy</button>
+            <button class="btn btn-ghost" id="redraftBtn">${config.aiReady ? 'Rewrite with Claude' : 'Write a new draft'}</button>
+          </div>
+          <p class="form-status" id="sendStatus" role="status"></p>
+        </div>
+        <aside class="reply-side">
+          ${pkg ? `<div class="side-block"><h4>Recommended</h4>
+            <p><b>${esc(pkg.id)}</b>, ${d.plan === 'monthly' ? `${money(pkg.monthly)}/mo` : `from ${money(pkg.upfront)}`}</p>
+            ${d.reason ? `<p class="muted small">${esc(d.reason)}</p>` : ''}
+            <button class="btn btn-ghost btn-sm" id="usePriceBtn">Use as my quote</button></div>` : ''}
+          ${d.checks?.length ? `<div class="side-block"><h4>Double-check before sending</h4><ul class="checklist">${d.checks.map((c) => `<li>${esc(c)}</li>`).join('')}</ul></div>` : ''}
+          ${hasReview ? `<div class="side-block"><h4>Their review page</h4>
+            <p class="muted small">${lead.shared ? 'Live. They can open it from your email.' : 'Private until you send. The link in your email turns it on.'}</p>
+            <a class="btn btn-ghost btn-sm" href="${esc(reviewLink(lead))}" target="_blank" rel="noopener">Preview it ↗</a></div>` : ''}
+        </aside>
+      </div>`;
+
+    const subj = $('#replySubject'), area = $('#replyBody');
+    let t;
+    const save = () => {
+      clearTimeout(t);
+      t = setTimeout(() => updateLead(lead, { draft: { subject: subj.value, body: area.value } }).then(() => flashSaved('#draftSaved')).catch(() => {}), 700);
+    };
+    subj.addEventListener('input', save);
+    area.addEventListener('input', save);
+
+    $('#copyBtn').addEventListener('click', async () => {
+      await navigator.clipboard.writeText(`Subject: ${subj.value}\n\n${area.value}`).catch(() => {});
+      $('#copyBtn').textContent = 'Copied ✓';
+      setTimeout(() => ($('#copyBtn') && ($('#copyBtn').textContent = 'Copy')), 1500);
+    });
+    $('#emailBtn').addEventListener('click', async () => {
+      const patch = {};
+      if (area.value.includes(`/r/${lead.reviewToken}`)) patch.shared = true; // their link needs to work
+      if (['new', 'reviewing'].includes(lead.status)) patch.status = 'replied';
+      if (Object.keys(patch).length) await updateLead(lead, patch).catch(() => {});
+      $('#statusSel').value = lead.status;
+      location.href = `mailto:${encodeURIComponent(lead.email)}?subject=${encodeURIComponent(subj.value)}&body=${encodeURIComponent(area.value)}`;
+    });
+    $('#redraftBtn').addEventListener('click', () => {
+      if (d.edited && !confirm('Write a new draft? Your edits to this one will be replaced.')) return;
+      redraft(lead);
+    });
+    $('#usePriceBtn')?.addEventListener('click', async () => {
+      const patch = d.plan === 'monthly' ? { monthly: pkg.monthly } : { quote: pkg.upfront };
+      await updateLead(lead, patch);
+      $('#quoteInput').value = lead.quote ?? '';
+      $('#monthlyInput').value = lead.monthly ?? '';
+      renderList();
+      flashSaved('#priceSaved');
+    });
+    $('#sendBtn')?.addEventListener('click', async () => {
+      const status = $('#sendStatus');
+      if (!confirm(`Send this email to ${lead.email} now?`)) return;
+      const btn = $('#sendBtn');
+      btn.disabled = true;
+      status.className = 'form-status';
+      status.textContent = 'Sending…';
+      try {
+        Object.assign(lead, await api('/leads/' + lead.id + '/send', { method: 'POST', body: { subject: subj.value, body: area.value } }));
+        $('#statusSel').value = lead.status;
+        renderList();
+        renderReply(lead);
+        $('#sendStatus').className = 'form-status ok';
+        $('#sendStatus').textContent = `Sent to ${lead.email}.`;
+      } catch (err) {
+        status.className = 'form-status err';
+        status.textContent = err.message;
+        btn.disabled = false;
+      }
+    });
+  }
+
+  async function redraft(lead) {
+    try {
+      Object.assign(lead, await api('/leads/' + lead.id + '/draft', { method: 'POST' }));
+    } catch (err) {
+      alert(err.message);
+    }
+    lead.draft = { status: 'running', by: config.aiReady ? 'claude' : 'template' };
+    renderList();
+    renderReply(lead);
+  }
+
   // ---------------------------------------------------------------- audit
   async function loadAudit(lead) {
     const area = $('#auditArea');
@@ -253,14 +407,7 @@
     const a = lead.audit || {};
     if (a.status === 'queued' || a.status === 'running') {
       area.innerHTML = `<div class="audit-state"><div class="spinner"></div><h3>Auditing ${esc(domainOf(lead.website))}…</h3><p>This usually takes 5–15 seconds.</p></div>`;
-      pollTimer = setTimeout(async () => {
-        await loadLeads().catch(() => {});
-        const fresh = leads.find((l) => l.id === lead.id);
-        if (fresh && selected === lead.id) {
-          Object.assign(lead, fresh);
-          loadAudit(lead);
-        }
-      }, 3000);
+      poll(lead);
       return;
     }
     if (a.status === 'error' || !a.status) {
@@ -275,7 +422,6 @@
       area.innerHTML = `<div class="section-title"><h2>Website audit</h2><button class="btn btn-ghost btn-sm" id="rerunBtn">↻ Re-run audit</button></div><div id="reportRoot"></div>`;
       $('#rerunBtn').addEventListener('click', () => rerun(lead));
       window.Report.render($('#reportRoot'), report);
-      setDraft(lead, report);
     } catch (err) {
       area.innerHTML = `<div class="audit-state"><h3>Couldn't load the audit</h3><p>${esc(err.message)}</p><button class="btn btn-primary" id="rerunBtn">Re-run audit</button></div>`;
       $('#rerunBtn').addEventListener('click', () => rerun(lead));
@@ -293,42 +439,6 @@
     }
     renderList();
     if (selected === lead.id) loadAudit(lead);
-  }
-
-  // ---------------------------------------------------------------- reply draft
-  function setDraft(lead, report) {
-    const subj = $('#replySubject'), body = $('#replyBody');
-    if (!subj || (body.dataset.edited && report === null)) return;
-    if (body.dataset.edited) return; // never overwrite your edits
-    const first = (lead.name || '').trim().split(/\s+/)[0] || 'there';
-    const domain = domainOf(lead.website);
-    const pkg = Object.keys(PACKAGES).find((k) => (lead.budget || '').startsWith(k)) || (lead.website ? 'Growth' : 'Starter');
-    const pitch = `If you'd like us to handle it, we design and build websites at a fixed price, and you get a written quote before any work starts. Based on what you've told me, our ${pkg} package (from ${money(PACKAGES[pkg])}) looks like the right fit. Payment is split into parts: ${PAYMENT_TERMS[pkg]}.\n\n`;
-    let text;
-    if (!lead.website) {
-      subj.value = `Your new website`;
-      text = `Hi ${first},\n\nThanks for reaching out about a new website${lead.business ? ' for ' + lead.business : ''}! I'd love to help.\n\n${pitch}To put together an exact quote, it would help to know:\n- What do you most want the website to do (calls, bookings, sales, credibility)?\n- Are there any websites you like the look of?\n- Do you have a logo, photos, or brand colors already?\n\nWould you be up for a quick 20-minute call this week? Just reply with a couple of times that work for you.\n\nBest,\n[Your name]\n${STUDIO}`;
-    } else if (!report) {
-      subj.value = lead.source === 'quote' ? `Your website quote: ideas for ${domain}` : `Ideas for ${domain}`;
-      text = `Hi ${first},\n\nThanks for asking me to look at ${domain}. I'm going through it now and will follow up shortly with specific ideas.\n\nBest,\n[Your name]\n${STUDIO}`;
-    } else {
-      const byId = Object.fromEntries(report.checks.map((c) => [c.id, c]));
-      const top = report.priorities.map((id) => byId[id]).slice(0, 4);
-      const goods = report.categories.filter((c) => c.score >= 80).map((c) => c.label.replace(/ \(.*\)/, '').toLowerCase());
-      subj.value = lead.source === 'quote' ? `Your website quote: ideas for ${domain}` : `Ideas for ${domain}`;
-      text =
-        `Hi ${first},\n\nThanks for asking me to take a look at ${domain}. I went through it in detail, and here's what I found.\n\n` +
-        (goods.length ? `What's working: the site does well on ${goods.slice(0, 2).join(' and ')}.\n\n` : '') +
-        (top.length
-          ? `The biggest opportunities:\n\n${top.map((c, i) => `${i + 1}. ${c.title}: ${c.detail} ${c.fix}`).join('\n\n')}\n\n`
-          : `Honestly, the technical foundation is solid. The biggest gains now would come from a fresher design and sharper copy that turns more visitors into customers.\n\n`) +
-        `I also put together a quick concept of what a refreshed homepage could look like for you (attached).\n\n` +
-        pitch +
-        `Would you be up for a quick 20-minute call this week to talk it through? There's no obligation, and the ideas are yours to keep either way.\n\nBest,\n[Your name]\n${STUDIO}`;
-    }
-    body.value = text;
-    body.oninput = () => (body.dataset.edited = '1');
-    subj.oninput = () => (body.dataset.edited = '1');
   }
 
   // ---------------------------------------------------------------- ad-hoc audit

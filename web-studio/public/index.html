@@ -8,14 +8,18 @@
   <meta property="og:title" content="Thornapple Web Co. | Free Website Review for West Michigan Businesses">
   <meta property="og:description" content="Send us your website and we'll send back specific ideas to improve it, plus a redesign preview.">
   <meta property="og:type" content="website">
-  <meta name="theme-color" content="#4f46e5">
+  <meta property="og:url" content="{{SITE_URL}}/">
+  <meta property="og:image" content="{{SITE_URL}}/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="{{SITE_URL}}/">
+  <meta name="theme-color" content="#0f766e">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="/styles.css">
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"ProfessionalService","name":"Thornapple Web Co.","description":"Website design and redesign for small businesses in West Michigan.","areaServed":{"@type":"State","name":"Michigan"},"url":"https://example.com"}
+  {"@context":"https://schema.org","@type":"ProfessionalService","name":"Thornapple Web Co.","description":"Website design and redesign for small businesses in West Michigan.","areaServed":{"@type":"State","name":"Michigan"},"url":"{{SITE_URL}}/","email":"{{BUSINESS_EMAIL}}"<!--if:phone-->,"telephone":"{{BUSINESS_PHONE}}"<!--/if:phone-->,"image":"{{SITE_URL}}/og-image.png","priceRange":"$$"}
   </script>
 </head>
 <body>
@@ -27,8 +31,8 @@
       <nav class="nav-links" aria-label="Main">
         <a href="#review">Free review</a>
         <a href="#pricing">Website builds</a>
+        <a href="#care">Care plans</a>
         <a href="#services">Services</a>
-        <a href="#process">Process</a>
         <a href="#faq">FAQ</a>
       </nav>
       <a href="#contact" class="btn btn-primary btn-sm">Get a quote</a>
@@ -92,6 +96,7 @@
                 <textarea name="message" rows="2" placeholder="e.g. I want more calls, it looks outdated, it's hard to update…"></textarea></label>
               <input type="text" name="company_website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
               <button type="submit" class="btn btn-primary btn-lg submit">Send my free review request</button>
+              <p class="fine">We only use your details to reply to you. <a href="/privacy">Privacy policy</a></p>
               <p class="form-error" id="formError" role="alert" hidden></p>
               <p class="privacy-note">We'll only use your details to send your review. No spam, ever.</p>
             </div>
@@ -100,12 +105,12 @@
             <div class="step step-3" id="step3" hidden>
               <div class="done-icon">✓</div>
               <h2 id="doneTitle">Request received!</h2>
-              <p id="doneText">We'll personally review your website and email you ideas within 2 business days.</p>
+              <p id="doneText">We'll personally review your website and email you ideas within 1 business day.</p>
             </div>
           </form>
         </div>
         <ul class="hero-points">
-          <li>✓ 100% free</li><li>✓ Reviewed by a real person</li><li>✓ Ideas within 2 business days</li><li>✓ Redesign concept included</li>
+          <li>✓ 100% free</li><li>✓ Reviewed by a real person</li><li>✓ Ideas within 1 business day</li><li>✓ Redesign concept included</li>
         </ul>
       </div>
     </section>
@@ -175,13 +180,20 @@
         <div class="section-head">
           <span class="eyebrow">Website builds</span>
           <h2>We'll build your new website</h2>
-          <p>Fixed-price packages with no surprises. You get a written quote before any work starts, and every build includes mobile-friendly design, SSL, basic SEO setup and a launch walkthrough.</p>
+          <p>Pay once and own it, or spread it out with nothing down. Every build includes mobile-friendly design, SSL, basic SEO setup and a launch walkthrough, and you get a written quote before any work starts.</p>
+        </div>
+        <div class="pay-toggle" role="group" aria-label="How would you like to pay?">
+          <button type="button" data-pay="upfront" aria-pressed="true">Pay up front</button>
+          <button type="button" data-pay="monthly" aria-pressed="false">Pay monthly</button>
         </div>
         <div class="price-grid">
           <div class="price">
             <h3>Starter</h3>
             <p class="for">For new businesses that need a professional presence.</p>
-            <div class="amount"><small>from</small> $1,200</div>
+            <div class="amount" data-mode="upfront"><small>from</small> $1,200</div>
+            <div class="amount" data-mode="monthly"><small>$0 down</small> $99<small>/mo</small></div>
+            <p class="terms" data-mode="upfront">50% to start, 50% before launch</p>
+            <p class="terms" data-mode="monthly">Hosting, updates &amp; edits included</p>
             <ul><li>Up to 5 pages</li><li>Mobile-first design</li><li>Contact form &amp; click-to-call</li><li>Google-ready SEO basics</li><li>2 rounds of revisions</li></ul>
             <a href="#contact" class="btn btn-ghost" data-plan="Starter">Get a quote</a>
           </div>
@@ -189,33 +201,78 @@
             <span class="badge">Most popular</span>
             <h3>Growth</h3>
             <p class="for">For established businesses ready to get more leads.</p>
-            <div class="amount"><small>from</small> $2,800</div>
+            <div class="amount" data-mode="upfront"><small>from</small> $2,800</div>
+            <div class="amount" data-mode="monthly"><small>$0 down</small> $229<small>/mo</small></div>
+            <p class="terms" data-mode="upfront">50% to start, 50% before launch</p>
+            <p class="terms" data-mode="monthly">Hosting, updates &amp; edits included</p>
             <ul><li>Up to 12 pages</li><li>Custom design &amp; copywriting</li><li>Local SEO &amp; structured data</li><li>Online booking or quote forms</li><li>Analytics &amp; lead tracking</li><li>30 days of free edits</li></ul>
             <a href="#contact" class="btn btn-primary" data-plan="Growth">Get a quote</a>
           </div>
           <div class="price">
             <h3>Premium</h3>
             <p class="for">For businesses that want a site that does it all.</p>
-            <div class="amount"><small>from</small> $5,500</div>
+            <div class="amount" data-mode="upfront"><small>from</small> $5,500</div>
+            <div class="amount" data-mode="monthly"><small>$0 down</small> $449<small>/mo</small></div>
+            <p class="terms" data-mode="upfront">40% to start, 30% at design approval, 30% before launch</p>
+            <p class="terms" data-mode="monthly">Hosting, updates &amp; edits included</p>
             <ul><li>Unlimited pages</li><li>Online store or custom features</li><li>Brand refresh (logo &amp; colors)</li><li>Advanced SEO &amp; speed tuning</li><li>Priority support</li></ul>
             <a href="#contact" class="btn btn-ghost" data-plan="Premium">Get a quote</a>
           </div>
         </div>
-        <p class="care-note">Care plan from <strong>$49/month</strong>: hosting, updates, backups, security and small edits.</p>
-        <p class="care-note small">Pay in parts: 50% to start and 50% before launch (Premium: 40/30/30).</p>
+        <p class="care-note" data-mode="upfront">Paying up front? Add a <a href="#care">care plan</a> and we'll keep your site running for you.</p>
+        <p class="care-note" data-mode="monthly">Monthly plans: $0 down, 12-month minimum, then month to month. <a href="#faq">Who owns the site?</a></p>
         <p class="care-note small">Not sure which fits? <a href="#review">Start with a free review</a> or <a href="#contact">ask for a custom quote</a>.</p>
       </div>
     </section>
 
+    <!-- CARE PLANS -->
+    <section class="section alt" id="care">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Care plans</span>
+          <h2>We run your website. You run your business.</h2>
+          <p>For sites we've built, or the one you already have. We handle the hosting, updates, backups and changes, so your site stays fast, secure and up to date without you lifting a finger.</p>
+        </div>
+        <div class="price-grid care-grid">
+          <div class="price">
+            <h3>Basic Care</h3>
+            <p class="for">Keep it online, safe and backed up.</p>
+            <div class="amount">$49<small>/mo</small></div>
+            <ul><li>Hosting &amp; SSL</li><li>Security &amp; software updates</li><li>Daily backups</li><li>Uptime monitoring</li><li>30 minutes of edits a month</li></ul>
+            <a href="#contact" class="btn btn-ghost" data-plan="Basic Care">Choose Basic</a>
+          </div>
+          <div class="price featured">
+            <span class="badge">Best value</span>
+            <h3>Plus Care</h3>
+            <p class="for">Hand us your updates and see how your site is doing.</p>
+            <div class="amount">$99<small>/mo</small></div>
+            <ul><li>Everything in Basic Care</li><li>2 hours of edits a month</li><li>Monthly traffic &amp; leads report</li><li>Google Business Profile updates</li><li>Priority replies</li></ul>
+            <a href="#contact" class="btn btn-primary" data-plan="Plus Care">Choose Plus</a>
+          </div>
+          <div class="price">
+            <h3>Growth Partner</h3>
+            <p class="for">An ongoing web designer, for less than a part-time hire.</p>
+            <div class="amount">$249<small>/mo</small></div>
+            <ul><li>Everything in Plus Care</li><li>Ongoing design improvements</li><li>A new page or section each month</li><li>Local SEO &amp; content work</li><li>Quarterly strategy call</li></ul>
+            <a href="#contact" class="btn btn-ghost" data-plan="Growth Partner">Choose Growth Partner</a>
+          </div>
+        </div>
+        <p class="care-note">Month to month, billed in advance. Cancel anytime with 30 days notice.</p>
+      </div>
+    </section>
+
     <!-- FAQ -->
-    <section class="section alt" id="faq">
+    <section class="section" id="faq">
       <div class="container narrow">
         <div class="section-head"><span class="eyebrow">FAQ</span><h2>Questions we hear a lot</h2></div>
         <details><summary>What do I get from the free review?</summary><p>We check your site against 35+ proven best practices for speed, Google visibility, mobile, trust and turning visitors into customers. Then we email you the most important fixes in plain English, plus a concept of what a refreshed site could look like.</p></details>
         <details><summary>Is it really free? What's the catch?</summary><p>It's free with no obligation. If you like our ideas, we'd love to help you make them happen. If not, the advice is yours to keep.</p></details>
         <details><summary>Is the redesign concept what my site will actually look like?</summary><p>It's a starting point to spark ideas. Your real site is designed by hand around your business, customers and goals.</p></details>
-        <details><summary>How much does a new website cost?</summary><p>Most small business websites fall between our Starter (from $1,200) and Growth (from $2,800) packages. After a quick call we send a written, fixed-price quote, so you know the full cost before any work starts.</p></details>
-        <details><summary>How do payments work?</summary><p>Starter and Growth sites are paid in two parts: 50% to get started and 50% when your site is ready, before it goes live. Premium sites are split into three: 40% to start, 30% when you approve the design, and 30% before launch. The care plan is billed monthly. You can pay invoices by card or bank transfer.</p></details>
+        <details><summary>How much does a new website cost?</summary><p>Most small business websites fall between our Starter (from $1,200) and Growth (from $2,800) packages. You can also pay monthly instead, from $99 a month with nothing down. After a quick call we send a written, fixed-price quote, so you know the full cost before any work starts.</p></details>
+        <details><summary>Should I pay up front or monthly?</summary><p>Paying up front costs less over time, and the site is fully yours once it's paid off. Add a care plan if you'd like us to keep looking after it. Paying monthly means nothing down, with hosting, updates and small edits included, so it's easy on cash flow. Monthly plans have a 12-month minimum, then go month to month.</p></details>
+        <details><summary>Who owns my website?</summary><p>You always own your domain name, your words, your logo and your photos. If you pay up front, the whole site is yours once the final payment is made. On a monthly plan, the site is yours to use as long as the plan is active. After the first 12 months you can buy it outright for a one-time fee, or take your domain and content with you.</p></details>
+        <details><summary>How do payments work?</summary><p>Up-front builds are paid in parts: Starter and Growth are 50% to get started and 50% when your site is ready, before it goes live. Premium is 40% to start, 30% when you approve the design, and 30% before launch. Monthly plans and care plans are billed monthly, in advance. You can pay invoices by card or bank transfer.</p></details>
+        <details><summary>What does a care plan cover?</summary><p>Hosting, security updates, backups and monitoring, plus a set amount of edit time each month for things like new photos, prices, hours or menu changes. Bigger projects, like new pages or features, are quoted separately or included in Growth Partner. Unused edit time doesn't roll over.</p></details>
         <details><summary>How long does a new website take?</summary><p>Most Starter sites launch in 2–3 weeks and Growth sites in 4–6 weeks, depending on how quickly we get your content and feedback.</p></details>
         <details><summary>Will I be able to edit my site myself?</summary><p>Yes. We build on easy-to-use platforms and show you how to make updates. Or let our care plan handle it for you.</p></details>
         <details><summary>Do you only work with West Michigan businesses?</summary><p>West Michigan is home, and local businesses are who we love working with most. If you're nearby, we're happy to meet in person. We also work with businesses anywhere over phone and video calls.</p></details>
@@ -234,6 +291,7 @@
             <li>✓ Free 20-minute call if you want one</li>
             <li>✓ A written, fixed-price quote, no obligation</li>
           </ul>
+          <p class="direct">Rather email? <a href="mailto:{{BUSINESS_EMAIL}}">{{BUSINESS_EMAIL}}</a><!--if:phone--><br>Or call <a href="{{PHONE_HREF}}">{{BUSINESS_PHONE}}</a><!--/if:phone--></p>
         </div>
         <form class="contact-form" id="contactForm" novalidate>
           <div class="row">
@@ -248,6 +306,7 @@
             <label>What do you need?
               <select name="need">
                 <option>Brand-new website</option>
+                <option>Someone to run my website</option>
                 <option>Redesign my website</option>
                 <option>Improve my website</option>
                 <option>Not sure yet</option>
@@ -266,15 +325,28 @@
           <label>Package
             <select name="budget" id="budgetSelect">
               <option value="">Not sure yet</option>
-              <option>Starter (from $1,200)</option>
-              <option>Growth (from $2,800)</option>
-              <option>Premium (from $5,500)</option>
+              <optgroup label="Pay up front">
+                <option>Starter (from $1,200)</option>
+                <option>Growth (from $2,800)</option>
+                <option>Premium (from $5,500)</option>
+              </optgroup>
+              <optgroup label="Pay monthly, $0 down">
+                <option>Starter monthly ($99/mo)</option>
+                <option>Growth monthly ($229/mo)</option>
+                <option>Premium monthly ($449/mo)</option>
+              </optgroup>
+              <optgroup label="Care plan for my current site">
+                <option>Basic Care ($49/mo)</option>
+                <option>Plus Care ($99/mo)</option>
+                <option>Growth Partner ($249/mo)</option>
+              </optgroup>
             </select>
           </label>
           <label>What would you like your new website to do?<textarea name="message" rows="4" placeholder="e.g. get more booking requests, look more professional, show up on Google…"></textarea></label>
           <input type="text" name="company_website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
           <input type="hidden" name="source" value="quote">
           <button class="btn btn-primary btn-lg" type="submit">Request my quote</button>
+          <p class="fine">We only use your details to reply to you. <a href="/privacy">Privacy policy</a></p>
           <p class="form-status" id="contactStatus" role="status"></p>
         </form>
       </div>
@@ -285,7 +357,7 @@
     <div class="container foot-inner">
       <a href="#top" class="logo"><span class="logo-mark" aria-hidden="true"></span>Thornapple<span class="logo-light">Web Co.</span></a>
       <p>Websites that win customers for West Michigan businesses.</p>
-      <p class="muted">© <span id="year"></span> Thornapple Web Co. · <a href="mailto:hello@example.com">hello@example.com</a></p>
+      <p class="muted">© <span id="year"></span> Thornapple Web Co. · <a href="mailto:{{BUSINESS_EMAIL}}">{{BUSINESS_EMAIL}}</a><!--if:phone--> · <a href="{{PHONE_HREF}}">{{BUSINESS_PHONE}}</a><!--/if:phone--> · <a href="/privacy">Privacy</a></p>
     </div>
   </footer>
 

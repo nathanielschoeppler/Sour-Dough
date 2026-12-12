@@ -1,0 +1,38 @@
+# One-click hosting on Render for the Thornapple Web Co. site (web-studio/).
+# In Render: New > Blueprint > pick this repository. It asks you for the secret values below.
+services:
+  - type: web
+    name: thornapple-web-co
+    runtime: node
+    rootDir: web-studio
+    plan: starter            # the free plan can't keep a disk, so saved requests would be wiped on every restart
+    buildCommand: npm ci
+    startCommand: node server.js
+    healthCheckPath: /healthz
+    disk:
+      name: data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATA_DIR
+        value: /var/data
+      - key: TRUST_PROXY
+        value: "1"
+      - key: ADMIN_PASSWORD      # your dashboard password
+        sync: false
+      - key: OWNER_NAME          # your first name, used to sign emails
+        sync: false
+      - key: BUSINESS_EMAIL      # shown on the site; replies and alerts use it
+        sync: false
+      - key: BUSINESS_PHONE      # optional, shown on the site
+        sync: false
+      - key: SITE_URL            # e.g. https://thornappleweb.com (no trailing slash)
+        sync: false
+      - key: ANTHROPIC_API_KEY   # lets Claude write each reply
+        sync: false
+      - key: RESEND_API_KEY      # sends emails
+        sync: false
+      - key: MAIL_FROM           # e.g. Nate at Thornapple Web Co. <hello@thornappleweb.com>
+        sync: false

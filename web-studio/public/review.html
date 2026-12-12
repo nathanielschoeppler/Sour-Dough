@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your website review | Thornapple Web Co.</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0f766e">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/review.css">
+</head>
+<body class="review-page">
+  <header class="nav">
+    <div class="container nav-inner">
+      <a href="/" class="logo"><span class="logo-mark" aria-hidden="true"></span>Thornapple<span class="logo-light">Web Co.</span></a>
+      <a href="/#contact" class="btn btn-primary btn-sm">Get a quote</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="preview-banner" id="previewBanner" hidden>Only you can see this page right now. It goes live for your customer when you send the email.</div>
+
+    <section class="rv-hero">
+      <div class="container narrow">
+        <p class="rv-kicker" id="rvKicker">Website review</p>
+        <h1 id="rvTitle">Loading your review…</h1>
+        <p class="rv-summary" id="rvSummary"></p>
+      </div>
+    </section>
+
+    <section class="rv-ideas container narrow" id="ideasSection" hidden>
+      <h2>Our top ideas for your site</h2>
+      <ol class="rv-list" id="ideaList"></ol>
+    </section>
+
+    <section class="container" id="reportRoot"></section>
+
+    <section class="rv-cta" id="ctaSection" hidden>
+      <div class="container narrow">
+        <h2>Want us to make these changes for you?</h2>
+        <p id="ctaText"></p>
+        <div class="rv-cta-actions">
+          <a class="btn btn-primary btn-lg" id="ctaQuote" href="/#contact">Get my fixed-price quote</a>
+          <a class="btn btn-light btn-lg" id="ctaEmail" href="#" hidden>Email us</a>
+        </div>
+        <p class="rv-contact" id="ctaContact"></p>
+      </div>
+    </section>
+
+    <section class="rv-missing container narrow" id="missing" hidden>
+      <h1>This review link isn't active</h1>
+      <p>It may have expired or been mistyped. You can always <a href="/#review">ask for a new free review</a>.</p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container foot-inner">
+      <a href="/" class="logo"><span class="logo-mark" aria-hidden="true"></span>Thornapple<span class="logo-light">Web Co.</span></a>
+      <p class="muted">Website design &amp; builds for West Michigan businesses · <a href="/privacy">Privacy</a></p>
+    </div>
+  </footer>
+
+  <script src="/mockup.js"></script>
+  <script src="/report.js"></script>
+  <script src="/review.js"></script>
+</body>
+</html>

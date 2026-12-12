@@ -92,7 +92,7 @@
       const first = data.name.trim().split(/\s+/)[0];
       $('#doneTitle').textContent = `Thanks, ${first}! Your request is in.`;
       $('#doneText').textContent = hasSite
-        ? `We'll personally go through ${data.website.replace(/^https?:\/\//i, '').replace(/\/$/, '')} and email you ideas and a redesign concept at ${data.email} within 2 business days.`
+        ? `We'll personally go through ${data.website.replace(/^https?:\/\//i, '').replace(/\/$/, '')} and email you ideas and a redesign concept at ${data.email} within 1 business day.`
         : `We'll email you at ${data.email} within 1 business day to talk about your new website.`;
       step2.hidden = true;
       step3.hidden = false;
@@ -107,14 +107,28 @@
 
   // Links like /?site=example.com pre-fill the website box
   const shared = new URLSearchParams(location.search).get('site');
-  if (shared) url.value = shared;
+  if (shared) {
+    url.value = shared;
+    $('#contactWebsite').value = shared;
+  }
 
   // ---------------------------------------------------------------- pricing buttons pre-select a budget
+  const builds = ['Starter', 'Growth', 'Premium'];
   $$('[data-plan]').forEach((a) =>
     a.addEventListener('click', () => {
       const sel = $('#budgetSelect');
-      const opt = [...sel.options].find((o) => o.text.startsWith(a.dataset.plan));
+      const monthly = $('#pricing').classList.contains('pay-monthly') && builds.includes(a.dataset.plan);
+      const want = a.dataset.plan + (monthly ? ' monthly' : ' (');
+      const opt = [...sel.options].find((o) => o.text.startsWith(want));
       if (opt) sel.value = opt.value || opt.text;
+    })
+  );
+
+  // ---------------------------------------------------------------- pay up front / pay monthly switch
+  $$('[data-pay]').forEach((b) =>
+    b.addEventListener('click', () => {
+      $('#pricing').classList.toggle('pay-monthly', b.dataset.pay === 'monthly');
+      $$('[data-pay]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
     })
   );
 

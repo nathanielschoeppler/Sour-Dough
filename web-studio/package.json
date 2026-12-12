@@ -2,7 +2,7 @@
   "name": "thornapple-web-co",
   "version": "1.0.0",
   "private": true,
-  "description": "Thornapple Web Co.: web design for West Michigan small businesses, with free website review requests and a private audit dashboard.",
+  "description": "Thornapple Web Co.: web design for West Michigan small businesses, with automatic website reviews, Claude-drafted replies and a private dashboard.",
   "type": "module",
   "main": "server.js",
   "scripts": {
@@ -10,6 +10,9 @@
     "dev": "node --watch server.js"
   },
   "engines": {
-    "node": ">=18.17"
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.20.0"
   }
 }

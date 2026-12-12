@@ -1,100 +1,126 @@
-# Thornapple Web Co.: web design business site + private website review dashboard
+# Thornapple Web Co.: website, automatic website reviews and a private dashboard
 
-A complete website for a web design business, built around a **free personal website review**:
+The website for a West Michigan web design business. The site does the busywork, so all you do
+is review and send.
 
-1. **Visitors request a review.** They enter their web address, then their name, email,
-   phone (optional), business name and what they're looking for (improve, redesign, brand-new
-   site). People without a website can request one too. They see no results on the spot,
-   just "Thanks, we'll email you ideas within 2 business days."
-2. **Their site is audited automatically, privately.** As soon as a request comes in, the
-   server checks the site against 35+ best practices (speed, Google visibility, mobile,
-   trust, lead capture, design) and builds a redesign concept from their own name, colors,
-   photos and services. Only you can see it.
-3. **You review it and reply.** Your dashboard at `/admin/` lists every request with its score.
-   Open one to see their details, the full audit, and the redesign concept (3 styles, desktop
-   and phone views). It also has a **reply email already drafted** from the findings. Edit it,
-   attach a screenshot of the concept, and send. You can track each request
-   (New → Reviewing → Replied → Won/Lost) and keep private notes.
-4. **You quote and build.** Every reply draft offers your build packages. People who already
-   know they want a site can skip the review and use the **"Get a quote"** form (it asks what
-   they need, when, and which package). Type the price you quoted into each request; the
-   dashboard totals what you've won and what's still out for a decision.
+## How it works
 
-The dashboard also has an "Audit any website" box for checking prospects you find yourself.
+1. **A business owner asks for a free review** (or a quote). They give their website, name and
+   email. They get an automatic "we got your request" email.
+2. **Everything is prepared for you automatically, in about a minute:**
+   - Their site is checked against 35+ best practices (speed, Google, mobile, trust, getting leads, design).
+   - A redesign concept is built from their own name, colors, photos and services.
+   - **Claude writes your reply**: a personal email with the top fixes in plain English, 3 to 5
+     ideas, a recommended package and payment option, and a short "double-check before sending" list.
+   - Their **personal review page** is created at a private link (score, ideas, the full
+     breakdown and the redesign preview, with a "get my quote" button).
+3. **You get an email** saying it's ready, with the draft inside.
+4. **You review and send.** Open the request in your dashboard (`/admin/`), edit anything, and
+   click **Approve & send**. Their review page goes live when you send, never before.
+5. **Track the deal.** Fill in the one-time price and/or monthly price, mark it Won, and the
+   dashboard totals your sales and monthly income. Export everything to a spreadsheet any time.
 
-## Run it
+Without an Anthropic API key, the replies are written from a template instead (still specific
+to each site's audit, just less personal). If Claude ever fails, the template steps in, so a
+request is never left without a draft.
 
-Needs Node.js 18 or newer. No packages to install.
+## What you sell (shown on the site)
+
+| | Up front | Monthly ($0 down, 12-month minimum) |
+|---|---|---|
+| Starter | from $1,200 (50% / 50%) | $99/mo |
+| Growth | from $2,800 (50% / 50%) | $229/mo |
+| Premium | from $5,500 (40% / 30% / 30%) | $449/mo |
+
+Care plans for sites paid up front, or sites people already have: **Basic Care $49/mo**,
+**Plus Care $99/mo**, **Growth Partner $249/mo** (month to month).
+
+All of these are starting points. Change them in **both** `lib/offer.js` (used by the drafts and
+dashboard) and `public/index.html` (the pricing and care sections, the package dropdown and the FAQ).
+
+`docs/client-agreement.md` is a plain-English agreement template matching these terms. Have a
+Michigan attorney look it over once before you use it.
+
+## Run it on your computer
+
+Needs Node.js 20 or newer.
 
 ```bash
 cd web-studio
+npm install
 ADMIN_PASSWORD=pick-a-strong-password npm start
 ```
 
 - Public site: http://localhost:3000
 - Your dashboard: http://localhost:3000/admin/
 
-If you don't set `ADMIN_PASSWORD`, a temporary one is printed when the server starts.
+## Your settings
 
-## Make it yours
+Set these on your host (or in a `.env` file locally; see `.env.example`). Your email and phone
+fill into the website automatically.
 
-| What | Where |
+| Setting | What it does |
 |---|---|
-| Business name ("Thornapple Web Co.") | Find & replace in `public/index.html`, `public/admin/`, and `server.js` |
-| "Ideas within 2 business days" promise | `public/index.html` and `public/app.js` |
-| Email in the footer | `public/index.html`, search `hello@example.com` |
-| Prices & packages | `public/index.html`: the `PRICING` section, the package dropdown in `CONTACT`, and the cost FAQ. Also `PACKAGES` at the top of `public/admin/admin.js`, which the reply drafts quote from |
-| Payment terms (50/50; Premium 40/30/30) | `public/index.html`: the line under the packages and the payments FAQ. Also `PAYMENT_TERMS` in `public/admin/admin.js` |
-| Colors | Top of `public/styles.css` (`--primary`, `--primary-2`, `--pink`) |
-| Website URL for Google | `public/index.html`, the `"url"` in the `ld+json` block |
+| `ADMIN_PASSWORD` | Your dashboard password. **Required.** |
+| `OWNER_NAME` | Your first name. Emails are signed with it. |
+| `BUSINESS_EMAIL` | Shown on the site. Customer replies go here, and so do new-request alerts. |
+| `BUSINESS_PHONE` | Optional. Shown on the site and in emails. |
+| `SITE_URL` | Your address, like `https://thornappleweb.com`. Used for review links and Google. |
+| `ANTHROPIC_API_KEY` | Lets Claude write each reply. Get one at console.anthropic.com. About 5 to 10 cents per request. |
+| `RESEND_API_KEY` + `MAIL_FROM` | Sends emails (replies, alerts, confirmations) through [resend.com](https://resend.com), free for 3,000 emails a month. `MAIL_FROM` must use a domain you've verified there, like `Nate at Thornapple Web Co. <hello@thornappleweb.com>`. |
+| `NOTIFY_EMAIL` | Optional: send new-request alerts somewhere other than `BUSINESS_EMAIL`. |
+| `LEAD_WEBHOOK_URL` | Optional: a Zapier, Make or Slack webhook, called when each request is ready. |
+| `DATA_DIR` | Where requests are saved. Must be a persistent disk in production. |
+| `TRUST_PROXY=1` | Set this on Render, Railway or Fly. |
 
-## Getting notified of new requests
+The dashboard's home screen shows which of these are set up.
 
-Requests are saved to `data/leads.json`, with audits in `data/audits/` (git-ignored, since
-they hold customers' contact details). To hear about new requests right away, set either:
+## Going live (about an hour)
 
-- `LEAD_WEBHOOK_URL`: a Zapier, Make or Slack incoming-webhook URL (Zapier can forward it to your email or phone), or
-- `RESEND_API_KEY` + `NOTIFY_EMAIL`: emails you each request via [resend.com](https://resend.com) (free tier).
-  Replying to that email goes straight to the customer. *(This hookup hasn't been tested against
-  Resend's live service yet. Send yourself a test request after setting it up.)*
+1. **Buy your domain** (e.g. thornappleweb.com) at Namecheap, Cloudflare or Porkbun, about $12/year.
+2. **Get an email address on it.** Google Workspace (about $7/month) or Zoho Mail (free plan).
+3. **Host the site on Render.** In Render: **New → Blueprint**, pick this GitHub repository. It
+   reads `render.yaml`, creates the server with a 1 GB disk for your requests, and asks for your
+   settings. The Starter plan is $7/month plus about 25 cents/month for the disk. (The free plan
+   can't keep a disk, so requests would be wiped on every restart.)
+4. **Point your domain at it:** in Render, open the service → **Settings → Custom Domains**, add
+   your domain, and copy the DNS records it shows into your domain registrar.
+5. **Turn on email sending:** sign up at resend.com, add and verify your domain (it gives you DNS
+   records to copy), create an API key, then set `RESEND_API_KEY` and `MAIL_FROM` in Render.
+6. **Turn on Claude:** create an API key at console.anthropic.com, add a little credit, and set
+   `ANTHROPIC_API_KEY` in Render.
+7. **Test it:** send yourself a review request from the live site, then check that you got the
+   "ready to review" email and the draft looks right in `/admin/`.
+8. **Tell Google you exist:** create a free Google Business Profile, and add your site to Google
+   Search Console (submit `https://yourdomain/sitemap.xml`).
 
-## Going live
+Any other Node host works too. There's a `Dockerfile` for Fly.io, Railway or a VPS; mount a
+volume at `/data`.
 
-GitHub Pages can't run this one, because the audit needs a small server to fetch other
-people's websites. Any Node host works. For example, on Render (free tier):
+## What's in here
 
-1. New → Web Service → connect this repo.
-2. Root directory: `web-studio`, Build command: *(leave empty)*, Start command: `npm start`.
-3. Environment: `ADMIN_PASSWORD`, `TRUST_PROXY=1`, and a notification option from above.
-4. **Add a persistent disk** mounted at `/opt/render/project/src/web-studio/data` (Render → Disks).
-   Without one, saved requests are wiped every time the server restarts or redeploys. Your
-   email/webhook notifications would still have them, but the dashboard wouldn't.
+- `server.js`: the web server. Saves requests, runs the automatic audit and draft, sends email,
+  serves the dashboard API and the private review pages (`/r/...`).
+- `lib/analyze.js`: the website audit (35+ checks), plus the brand details for the redesign concept.
+- `lib/draft.js`: writes each reply, with Claude (`claude-opus-5-5`, with automatic fallback to a
+  backup model if Claude declines) or the template.
+- `lib/offer.js`: your business details, packages and prices in one place.
+- `public/`: the website (`index.html`), privacy policy, 404 page, review page (`review.html`) and
+  the dashboard (`admin/`). `mockup.js` builds the redesign concept; `report.js` draws the audit.
 
-Railway, Fly.io and a basic VPS work the same way.
+### Safety
 
-Note: on a free host the server sleeps when idle, so the first audit after a quiet spell
-can take about 30 seconds. A paid plan (~$7/mo) keeps it awake.
-
-## How it works
-
-- `server.js` saves requests, runs each audit in the background, and serves the dashboard API.
-  The dashboard is behind a password login (sessions last 7 days, 6 tries per 15 minutes);
-  the audit tool isn't publicly accessible at all.
-- `lib/analyze.js` fetches the page (15 s timeout, 3 MB cap, max 5 redirects), plus `robots.txt`,
-  `sitemap.xml` and up to 3 of the site's stylesheets for brand colors. It runs the checks and
-  pulls out the brand details. If someone types `site.com` and HTTPS fails, it retries over
-  plain HTTP, since outdated sites often have no HTTPS.
-- `public/mockup.js` turns those brand details into the redesign concept (shown in a sandboxed
-  iframe with scripts turned off). `public/report.js` draws the report; `public/admin/` is the dashboard.
-- Request forms are rate-limited (5 a minute per visitor) and have a hidden spam trap for bots.
-- Safety: the server refuses to fetch private or internal network addresses (localhost,
-  10.x, 192.168.x, cloud metadata and so on), so the audit tool can't be used to probe your server.
-  Set `ALLOW_PRIVATE_HOSTS=1` only for local testing.
+- The dashboard is behind a password (sessions last 7 days; 6 tries per 15 minutes).
+- Review pages use unguessable links, stay private until you send them, and are hidden from Google.
+- Forms are rate-limited (5 a minute per visitor) and have a hidden spam trap for bots.
+- The audit refuses to fetch private or internal network addresses, so it can't be used to probe
+  your server. (`ALLOW_PRIVATE_HOSTS=1` is only for local testing.)
+- Customer data lives in `DATA_DIR` (git-ignored), never in the repository.
 
 ### Known limits
 
-- It reads the HTML the server sends and doesn't run JavaScript. Sites built entirely in
-  JavaScript (some Wix pages, single-page apps) show less content, and the report says so.
+- The audit reads the HTML the server sends and doesn't run JavaScript, so sites built entirely
+  in JavaScript (some Wix pages) show less content. The report says when this happens.
 - It audits the homepage only.
-- Speed numbers come from your server's location and measure server response and page size,
-  not a full browser render. For a deeper speed test, use Google PageSpeed Insights on your call.
+- Speed numbers measure server response and page size, not a full browser render. For a deeper
+  speed test, use Google PageSpeed Insights.

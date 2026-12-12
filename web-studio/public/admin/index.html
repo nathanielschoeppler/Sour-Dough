@@ -6,6 +6,7 @@
   <meta name="robots" content="noindex, nofollow">
   <title>Dashboard | Thornapple Web Co.</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/admin/admin.css">
@@ -37,13 +38,15 @@
       <aside class="sidebar">
         <div class="filters" id="filters"></div>
         <div class="pipeline" id="pipeline"></div>
+        <div class="list-tools"><button class="link" id="exportBtn" type="button">Export to spreadsheet (CSV)</button></div>
         <div class="lead-list" id="leadList"></div>
       </aside>
       <main class="detail" id="detail">
         <div class="empty">
           <div class="empty-icon">📬</div>
           <h2>No request selected</h2>
-          <p>New review requests from your website show up on the left. Each website is audited automatically, so the findings are ready when you open it.</p>
+          <p>New requests from your website show up on the left. Each one is audited and your reply is written automatically. Just open it, read it over, and send.</p>
+          <div class="setup" id="setup"></div>
         </div>
       </main>
     </div>

@@ -1,11 +1,16 @@
-// Thornapple Web Co. website + private admin with website audits. Zero dependencies.
+// Thornapple Web Co. website + private dashboard. Every request is audited and a reply is
+// drafted automatically; you review it and click send.
 //   npm start            -> http://localhost:3000        (public site)
 //                           http://localhost:3000/admin/ (your private dashboard)
 //
-// Env:
+// Env (see README for the full list):
 //   ADMIN_PASSWORD     password for /admin (if unset, a random one is printed at startup)
-//   LEAD_WEBHOOK_URL   optional Zapier/Make/Slack webhook, called for every new request
-//   RESEND_API_KEY + NOTIFY_EMAIL (+ NOTIFY_FROM)  optional: email you each new request via resend.com
+//   ANTHROPIC_API_KEY  lets Claude write each reply (otherwise a template is used)
+//   RESEND_API_KEY + MAIL_FROM   send emails (replies, request alerts, confirmations) via resend.com
+//   BUSINESS_EMAIL, BUSINESS_PHONE, OWNER_NAME, SITE_URL   your details, shown on the site and in emails
+//   NOTIFY_EMAIL       where new-request alerts go (default: BUSINESS_EMAIL)
+//   LEAD_WEBHOOK_URL   optional Zapier/Make/Slack webhook, called when a request is ready to review
+//   DATA_DIR           where requests are saved (default ./data). Point it at a persistent disk.
 //   TRUST_PROXY=1      when hosted behind Render/Railway/Fly, so rate limits use the visitor's real IP
 //   PORT               default 3000
 
@@ -15,10 +20,12 @@ import { readFile, writeFile, rename, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { analyzeSite } from './lib/analyze.js';
+import { makeDraft, aiReady, REVIEW_LINK } from './lib/draft.js';
+import { BUSINESS, BUILDS, CARE_PLANS, MONTHLY_TERMS, CARE_TERMS } from './lib/offer.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC = path.join(ROOT, 'public');
-const DATA = path.join(ROOT, 'data');
+const DATA = path.resolve(process.env.DATA_DIR || path.join(ROOT, 'data'));
 const AUDITS = path.join(DATA, 'audits');
 const LEADS_FILE = path.join(DATA, 'leads.json');
 const PORT = Number(process.env.PORT) || 3000;
@@ -29,10 +36,15 @@ if (!ADMIN_PASSWORD) {
   console.log(`\n  No ADMIN_PASSWORD set. Temporary admin password for this run: ${ADMIN_PASSWORD}\n`);
 }
 
+const MAIL_FROM = process.env.MAIL_FROM || process.env.NOTIFY_FROM || '';
+const emailReady = () => Boolean(process.env.RESEND_API_KEY && MAIL_FROM);
+const NOTIFY_TO = process.env.NOTIFY_EMAIL || process.env.BUSINESS_EMAIL || '';
+
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8',
+  '.xml': 'application/xml; charset=utf-8',
 };
 
 // ---------------------------------------------------------------- helpers
@@ -62,6 +74,7 @@ function send(res, status, body, type = 'application/json; charset=utf-8', extra
     'content-type': type,
     'x-content-type-options': 'nosniff',
     'referrer-policy': 'strict-origin-when-cross-origin',
+    'permissions-policy': 'camera=(), microphone=(), geolocation=()',
     ...extra,
   });
   res.end(body);
@@ -69,7 +82,7 @@ function send(res, status, body, type = 'application/json; charset=utf-8', extra
 const json = (res, status, obj, extra) => send(res, status, JSON.stringify(obj), 'application/json; charset=utf-8', extra);
 const httpError = (status, message) => Object.assign(new Error(message), { status, expose: true });
 
-async function readJson(req, max = 20_000) {
+async function readJson(req, max = 40_000) {
   if (!/application\/json/i.test(req.headers['content-type'] || '')) throw httpError(415, 'Expected JSON');
   let size = 0;
   const chunks = [];
@@ -85,6 +98,16 @@ async function readJson(req, max = 20_000) {
   }
 }
 const clip = (v, n) => String(v ?? '').trim().slice(0, n);
+const domainOf = (u = '') => u.replace(/^https?:\/\//i, '').replace(/^www\./i, '').replace(/[/?#].*$/, '');
+
+/** The site's public address: SITE_URL if set, otherwise worked out from the request. */
+function origin(req) {
+  if (BUSINESS.siteUrl) return BUSINESS.siteUrl;
+  if (!req?.headers.host) return `http://localhost:${PORT}`;
+  const https = req.socket.encrypted || (process.env.TRUST_PROXY === '1' && req.headers['x-forwarded-proto'] === 'https');
+  return `${https ? 'https' : 'http'}://${req.headers.host}`;
+}
+const newToken = () => crypto.randomBytes(18).toString('base64url');
 
 // ---------------------------------------------------------------- lead storage (JSON file)
 let leads = null;
@@ -96,11 +119,15 @@ async function getLeads() {
     } catch {
       leads = [];
     }
-    // Audits that were in progress when the server stopped won't finish: mark them for a re-run
     for (const l of leads) {
+      // Work that was in progress when the server stopped won't finish: mark it for a re-run
       if (l.audit && ['queued', 'running'].includes(l.audit.status)) {
         l.audit = { status: 'error', error: 'Interrupted by a server restart. Click "Re-run audit".' };
       }
+      if (l.draft && ['queued', 'running'].includes(l.draft.status)) {
+        l.draft = { status: 'error', error: 'Interrupted by a server restart. Click "Write a new draft".' };
+      }
+      l.reviewToken ||= newToken();
     }
   }
   return leads;
@@ -115,7 +142,9 @@ function saveLeads() {
   return writeChain;
 }
 const auditPath = (id) => path.join(AUDITS, id.replace(/[^a-z0-9-]/gi, '') + '.json');
+const readAudit = (lead) => readFile(auditPath(lead.id), 'utf8').then(JSON.parse).catch(() => null);
 
+// ---------------------------------------------------------------- the automatic work
 async function runAudit(lead) {
   lead.audit = { status: 'running', at: new Date().toISOString() };
   await saveLeads();
@@ -135,33 +164,84 @@ async function runAudit(lead) {
   return lead;
 }
 
-async function notify(lead) {
-  const lines = [
-    `New ${lead.source === 'quote' ? 'quote' : 'website review'} request from ${lead.name}`,
-    `Email: ${lead.email}`, lead.phone && `Phone: ${lead.phone}`, lead.business && `Business: ${lead.business}`,
-    `Website: ${lead.website || '(none yet)'}`, lead.need && `Looking for: ${lead.need}`,
-    lead.budget && `Package: ${lead.budget}`, lead.timeline && `Timeline: ${lead.timeline}`, lead.message && `Message: ${lead.message}`,
-  ].filter(Boolean);
-  if (process.env.LEAD_WEBHOOK_URL) {
-    fetch(process.env.LEAD_WEBHOOK_URL, {
-      method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ text: lines.join('\n'), ...lead }),
-    }).catch((e) => console.error('[lead webhook]', e.message));
+async function runDraft(lead) {
+  lead.draft = { status: 'running', at: new Date().toISOString(), by: aiReady() ? 'claude' : 'template' };
+  await saveLeads();
+  const report = lead.audit?.status === 'done' ? await readAudit(lead) : null;
+  lead.draft = await makeDraft(lead, report, lead.audit?.status === 'error' ? lead.audit.error : null);
+  await saveLeads();
+  return lead;
+}
+
+/** Audit the site, write the reply, then tell you it's ready. Runs in the background. */
+async function processLead(lead) {
+  try {
+    if (lead.website) await runAudit(lead);
+    await runDraft(lead);
+  } catch (e) {
+    console.error('[process lead]', e);
   }
-  if (process.env.RESEND_API_KEY && process.env.NOTIFY_EMAIL) {
-    fetch('https://api.resend.com/emails', {
+  notifyOwner(lead);
+}
+
+// ---------------------------------------------------------------- email + notifications
+async function sendEmail({ to, subject, text, replyTo }) {
+  if (!emailReady()) return { ok: false, error: 'Email sending is not set up yet (RESEND_API_KEY and MAIL_FROM).' };
+  try {
+    const r = await fetch(process.env.RESEND_API_URL || 'https://api.resend.com/emails', {
       method: 'POST',
       headers: { authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'content-type': 'application/json' },
-      body: JSON.stringify({
-        from: process.env.NOTIFY_FROM || 'Website Requests <onboarding@resend.dev>',
-        to: [process.env.NOTIFY_EMAIL],
-        reply_to: lead.email,
-        subject: `New ${lead.source === 'quote' ? 'quote' : 'review'} request: ${lead.website || lead.name}`,
-        text: lines.join('\n') + '\n\nOpen your dashboard to see the audit: /admin/',
-      }),
-    }).then((r) => { if (!r.ok) console.error('[email] Resend responded', r.status); })
-      .catch((e) => console.error('[email]', e.message));
+      body: JSON.stringify({ from: MAIL_FROM, to: [to], subject, text, ...(replyTo ? { reply_to: replyTo } : {}) }),
+    });
+    if (r.ok) return { ok: true };
+    const detail = await r.text().catch(() => '');
+    console.error('[email] Resend responded', r.status, detail.slice(0, 300));
+    return { ok: false, error: `The email service refused it (${r.status}). ${detail.slice(0, 160)}` };
+  } catch (e) {
+    console.error('[email]', e.message);
+    return { ok: false, error: "Couldn't reach the email service." };
   }
+}
+
+function notifyOwner(lead) {
+  const kind = lead.source === 'quote' ? 'quote' : 'website review';
+  const adminLink = `${origin()}/admin/#${lead.id}`;
+  const lines = [
+    `New ${kind} request from ${lead.name}.${lead.draft?.status === 'done' ? ' Your reply is drafted and ready to review.' : ''}`,
+    '',
+    `Email: ${lead.email}`, lead.phone && `Phone: ${lead.phone}`, lead.business && `Business: ${lead.business}`,
+    `Website: ${lead.website || '(none yet)'}`, lead.audit?.score != null && `Audit score: ${lead.audit.score}/100`,
+    lead.need && `Looking for: ${lead.need}`, lead.budget && `Package: ${lead.budget}`,
+    lead.timeline && `Timeline: ${lead.timeline}`, lead.message && `Message: ${lead.message}`,
+    '', `Review and send: ${adminLink}`,
+    lead.draft?.subject && `\n--- Draft reply ---\nSubject: ${lead.draft.subject}\n\n${lead.draft.body.split(REVIEW_LINK).join('[link to their review page]')}`,
+  ].filter((l) => l || l === '');
+  const text = lines.join('\n');
+  if (process.env.LEAD_WEBHOOK_URL) {
+    const { reviewToken, ...safe } = lead;
+    fetch(process.env.LEAD_WEBHOOK_URL, {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ text, adminLink, ...safe }),
+    }).catch((e) => console.error('[lead webhook]', e.message));
+  }
+  if (NOTIFY_TO) {
+    sendEmail({ to: NOTIFY_TO, replyTo: lead.email, subject: `Ready to review: ${lead.business || domainOf(lead.website) || lead.name}`, text });
+  }
+}
+
+function confirmToVisitor(lead) {
+  if (!emailReady()) return;
+  const first = lead.name.split(/\s+/)[0];
+  const what = lead.website ? `your website (${domainOf(lead.website)})` : 'your new website';
+  const promise = lead.source === 'quote'
+    ? `We'll look over ${what} and get back to you ${BUSINESS.replyPromise} with ideas and a clear, fixed-price quote.`
+    : `${BUSINESS.owner || 'We'} will personally go through ${what} and email you specific ideas ${BUSINESS.replyPromise}, plus a preview of what a refreshed homepage could look like.`;
+  sendEmail({
+    to: lead.email,
+    replyTo: process.env.BUSINESS_EMAIL || undefined,
+    subject: `We got your request, ${first}`,
+    text: `Hi ${first},\n\nThanks for reaching out to ${BUSINESS.name}! ${promise}\n\nIf you think of anything else we should know, just reply to this email.\n\nBest,\n${BUSINESS.owner ? BUSINESS.owner + '\n' : ''}${BUSINESS.name}${BUSINESS.phone ? '\n' + BUSINESS.phone : ''}`,
+  });
 }
 
 // ---------------------------------------------------------------- admin sessions
@@ -186,7 +266,7 @@ function cookieFlags(req) {
   return `HttpOnly; SameSite=Strict; Path=/${https ? '; Secure' : ''}`;
 }
 
-// ---------------------------------------------------------------- routes
+// ---------------------------------------------------------------- public routes
 async function handleLead(req, res) {
   if (rateLimited('lead:' + clientIp(req), 5)) return json(res, 429, { error: 'Too many requests. Please try again in a minute.' });
   const b = await readJson(req);
@@ -202,14 +282,18 @@ async function handleLead(req, res) {
     business: clip(b.business, 120),
     website,
     need: clip(b.need, 60),
-    budget: clip(b.budget, 60),
+    budget: clip(b.budget, 80),
     timeline: clip(b.timeline, 60),
     message: clip(b.message, 4000),
     source: clip(b.source, 30),
     status: 'new',
     notes: '',
     quote: null,
+    monthly: null,
+    reviewToken: newToken(),
+    shared: false,
     audit: website ? { status: 'queued' } : null,
+    draft: { status: 'queued' },
   };
   if (!lead.name) return json(res, 400, { error: 'Please include your name.' });
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(lead.email)) return json(res, 400, { error: 'Please include a valid email address.' });
@@ -217,10 +301,33 @@ async function handleLead(req, res) {
   await saveLeads();
   console.log(`[lead] ${lead.name} <${lead.email}> ${lead.website}`);
   json(res, 200, { ok: true });
-  notify(lead);
-  if (website) runAudit(lead); // in the background, so it's ready when you open the dashboard
+  confirmToVisitor(lead);
+  processLead(lead);
 }
 
+/** A customer's personal review page. Only works once you've sent it (or for you, logged in). */
+async function handleReview(req, res, token) {
+  const lead = (await getLeads()).find((l) => l.reviewToken && l.reviewToken === token);
+  const admin = isAdmin(req);
+  if (!lead || (!lead.shared && !admin)) return json(res, 404, { error: 'This review link is not active.' });
+  const report = lead.audit?.status === 'done' ? await readAudit(lead) : null;
+  const d = lead.draft?.status === 'done' ? lead.draft : null;
+  const pkg = BUILDS.find((x) => x.id === d?.package);
+  json(res, 200, {
+    preview: !lead.shared,
+    name: lead.name.split(/\s+/)[0],
+    business: lead.business || report?.brand?.name || domainOf(lead.website),
+    website: lead.website,
+    at: lead.draft?.at || lead.at,
+    summary: d?.summary || '',
+    ideas: d?.ideas || [],
+    recommended: pkg ? { id: pkg.id, upfront: pkg.upfront, monthly: pkg.monthly, plan: d.plan, terms: pkg.terms, includes: pkg.includes } : null,
+    studio: { name: BUSINESS.name, owner: BUSINESS.owner, email: process.env.BUSINESS_EMAIL || '', phone: BUSINESS.phone },
+    report,
+  }, { 'x-robots-tag': 'noindex', 'cache-control': 'no-store' });
+}
+
+// ---------------------------------------------------------------- admin routes
 async function handleAdmin(req, res, pathname) {
   if (pathname === '/api/admin/login' && req.method === 'POST') {
     if (rateLimited('login:' + clientIp(req), 6, 15 * 60_000)) {
@@ -240,6 +347,13 @@ async function handleAdmin(req, res, pathname) {
 
   if (pathname === '/api/admin/me') return json(res, 200, { ok: true });
 
+  if (pathname === '/api/admin/config') {
+    return json(res, 200, {
+      aiReady: aiReady(), emailReady: emailReady(), notifyTo: NOTIFY_TO, siteUrl: origin(req),
+      business: BUSINESS, builds: BUILDS, carePlans: CARE_PLANS, monthlyTerms: MONTHLY_TERMS, careTerms: CARE_TERMS,
+    });
+  }
+
   if (pathname === '/api/admin/leads' && req.method === 'GET') return json(res, 200, await getLeads());
 
   // Ad-hoc audit of any URL (e.g. a prospect you found yourself)
@@ -248,63 +362,127 @@ async function handleAdmin(req, res, pathname) {
     return json(res, 200, await analyzeSite(url));
   }
 
-  const m = /^\/api\/admin\/leads\/([a-z0-9-]+)(\/audit)?$/i.exec(pathname);
-  if (m) {
-    const all = await getLeads();
-    const lead = all.find((l) => l.id === m[1]);
-    if (!lead) return json(res, 404, { error: 'Request not found.' });
+  const m = /^\/api\/admin\/leads\/([a-z0-9-]+)(?:\/(audit|draft|send))?$/i.exec(pathname);
+  if (!m) return json(res, 404, { error: 'Not found' });
+  const all = await getLeads();
+  const lead = all.find((l) => l.id === m[1]);
+  if (!lead) return json(res, 404, { error: 'Request not found.' });
+  const action = m[2];
 
-    if (m[2] && req.method === 'GET') {
-      try {
-        return send(res, 200, await readFile(auditPath(lead.id)));
-      } catch {
-        return json(res, 404, { error: 'No audit yet.' });
-      }
+  if (action === 'audit' && req.method === 'GET') {
+    try {
+      return send(res, 200, await readFile(auditPath(lead.id)));
+    } catch {
+      return json(res, 404, { error: 'No audit yet.' });
     }
-    if (m[2] && req.method === 'POST') {
-      if (!lead.website) return json(res, 400, { error: 'This request has no website to audit.' });
-      if (lead.audit?.status === 'running') return json(res, 409, { error: 'Audit already running.' });
-      await runAudit(lead);
-      return json(res, 200, lead);
+  }
+  if (action === 'audit' && req.method === 'POST') {
+    if (!lead.website) return json(res, 400, { error: 'This request has no website to audit.' });
+    if (lead.audit?.status === 'running') return json(res, 409, { error: 'Audit already running.' });
+    await runAudit(lead);
+    return json(res, 200, lead);
+  }
+  if (action === 'draft' && req.method === 'POST') {
+    if (lead.draft?.status === 'running') return json(res, 409, { error: 'A draft is already being written.' });
+    runDraft(lead);
+    return json(res, 202, lead);
+  }
+  if (action === 'send' && req.method === 'POST') {
+    const b = await readJson(req);
+    const subject = clip(b.subject, 300);
+    const body = String(b.body ?? '').trim().slice(0, 20_000);
+    if (!subject || !body) return json(res, 400, { error: 'Add a subject and a message first.' });
+    if (body.includes(REVIEW_LINK)) return json(res, 400, { error: 'The review link placeholder is still in the message.' });
+    const wasShared = lead.shared;
+    if (body.includes(`/r/${lead.reviewToken}`)) lead.shared = true; // the link has to work when they click it
+    const r = await sendEmail({ to: lead.email, subject, text: body, replyTo: process.env.BUSINESS_EMAIL || undefined });
+    if (!r.ok) {
+      lead.shared = wasShared;
+      return json(res, 502, { error: r.error });
     }
-    if (!m[2] && req.method === 'PATCH') {
-      const b = await readJson(req);
-      if (['new', 'reviewing', 'replied', 'won', 'lost'].includes(b.status)) lead.status = b.status;
-      if (typeof b.notes === 'string') lead.notes = b.notes.slice(0, 10_000);
-      if (b.quote === null || b.quote === '') lead.quote = null;
-      else if (b.quote !== undefined) {
-        const q = Math.round(Number(b.quote));
+    lead.sent = { at: new Date().toISOString(), subject, body };
+    if (['new', 'reviewing'].includes(lead.status)) lead.status = 'replied';
+    await saveLeads();
+    return json(res, 200, lead);
+  }
+  if (!action && req.method === 'PATCH') {
+    const b = await readJson(req);
+    if (['new', 'reviewing', 'replied', 'won', 'lost'].includes(b.status)) lead.status = b.status;
+    if (typeof b.notes === 'string') lead.notes = b.notes.slice(0, 10_000);
+    if (typeof b.shared === 'boolean') lead.shared = b.shared;
+    for (const key of ['quote', 'monthly']) {
+      if (b[key] === null || b[key] === '') lead[key] = null;
+      else if (b[key] !== undefined) {
+        const q = Math.round(Number(b[key]));
         if (!Number.isFinite(q) || q < 0 || q > 10_000_000) return json(res, 400, { error: 'Enter the price as a number.' });
-        lead.quote = q;
+        lead[key] = q;
       }
-      await saveLeads();
-      return json(res, 200, lead);
     }
-    if (!m[2] && req.method === 'DELETE') {
-      all.splice(all.indexOf(lead), 1);
-      await saveLeads();
-      return json(res, 200, { ok: true });
+    if (b.draft && lead.draft?.status === 'done') {
+      if (typeof b.draft.subject === 'string') lead.draft.subject = b.draft.subject.slice(0, 300);
+      if (typeof b.draft.body === 'string') lead.draft.body = b.draft.body.slice(0, 20_000);
+      lead.draft.edited = true;
     }
+    await saveLeads();
+    return json(res, 200, lead);
+  }
+  if (!action && req.method === 'DELETE') {
+    all.splice(all.indexOf(lead), 1);
+    await saveLeads();
+    return json(res, 200, { ok: true });
   }
   json(res, 404, { error: 'Not found' });
 }
 
-async function serveStatic(req, res, pathname) {
-  let rel = decodeURIComponent(pathname);
-  if (rel === '/admin') return send(res, 301, '', 'text/plain', { location: '/admin/' });
-  if (rel.endsWith('/')) rel += 'index.html';
+// ---------------------------------------------------------------- pages
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+/** Fill your details into the public pages, so you set them once (in env vars) instead of in the HTML. */
+function fillPage(html, req) {
+  const phone = BUSINESS.phone;
+  return html
+    .replace(/<!--if:phone-->([\s\S]*?)<!--\/if:phone-->/g, phone ? '$1' : '')
+    .replaceAll('{{BUSINESS_EMAIL}}', esc(BUSINESS.email))
+    .replaceAll('{{BUSINESS_PHONE}}', esc(phone))
+    .replaceAll('{{PHONE_HREF}}', esc('tel:' + phone.replace(/[^\d+]/g, '')))
+    .replaceAll('{{SITE_URL}}', esc(origin(req)));
+}
+
+async function serveFile(req, res, rel, status = 200, extra = {}) {
   const file = path.normalize(path.join(PUBLIC, rel));
   if (!file.startsWith(PUBLIC + path.sep)) return send(res, 403, 'Forbidden', 'text/plain');
+  const ext = path.extname(file).toLowerCase();
+  let body = await readFile(file);
+  if (ext === '.html' && !rel.startsWith('/admin/')) body = fillPage(body.toString('utf8'), req);
+  const headers = { 'cache-control': ext === '.html' ? 'no-cache' : 'public, max-age=300', ...extra };
+  if (ext === '.html' && !headers['x-frame-options']) headers['x-frame-options'] = 'SAMEORIGIN';
+  send(res, status, req.method === 'HEAD' ? '' : body, MIME[ext] || 'application/octet-stream', headers);
+}
+
+async function serveStatic(req, res, pathname) {
+  let rel;
   try {
-    const body = await readFile(file);
-    const ext = path.extname(file).toLowerCase();
-    const extra = { 'cache-control': ext === '.html' ? 'no-cache' : 'public, max-age=300' };
-    if (rel.startsWith('/admin/')) Object.assign(extra, { 'x-robots-tag': 'noindex', 'x-frame-options': 'DENY' });
-    send(res, 200, req.method === 'HEAD' ? '' : body, MIME[ext] || 'application/octet-stream', extra);
+    rel = decodeURIComponent(pathname);
   } catch {
-    const notFound = await readFile(path.join(PUBLIC, 'index.html')).catch(() => 'Not found');
-    send(res, 404, notFound, 'text/html; charset=utf-8');
+    return send(res, 400, 'Bad request', 'text/plain');
   }
+  if (rel === '/admin') return send(res, 301, '', 'text/plain', { location: '/admin/' });
+  if (rel.endsWith('/')) rel += 'index.html';
+  else if (!path.extname(rel)) rel += '.html'; // /privacy -> privacy.html
+  const extra = rel.startsWith('/admin/') ? { 'x-robots-tag': 'noindex', 'x-frame-options': 'DENY' } : {};
+  try {
+    await serveFile(req, res, rel, 200, extra);
+  } catch {
+    await serveFile(req, res, '/404.html', 404).catch(() => send(res, 404, 'Not found', 'text/plain'));
+  }
+}
+
+function robots(req) {
+  return `User-agent: *\nDisallow: /admin/\nDisallow: /api/\nDisallow: /r/\n\nSitemap: ${origin(req)}/sitemap.xml\n`;
+}
+function sitemap(req) {
+  const o = origin(req);
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${o}/</loc></url>\n  <url><loc>${o}/privacy</loc></url>\n</urlset>\n`;
 }
 
 const server = http.createServer(async (req, res) => {
@@ -312,14 +490,25 @@ const server = http.createServer(async (req, res) => {
   try {
     if ((pathname === '/api/lead' || pathname === '/api/contact') && req.method === 'POST') return await handleLead(req, res);
     if (pathname.startsWith('/api/admin/')) return await handleAdmin(req, res, pathname);
+    const rv = /^\/api\/review\/([A-Za-z0-9_-]{10,64})$/.exec(pathname);
+    if (rv && req.method === 'GET') return await handleReview(req, res, rv[1]);
     if (pathname === '/healthz') return json(res, 200, { ok: true });
     if (pathname.startsWith('/api/')) return json(res, 404, { error: 'Not found' });
-    if (req.method === 'GET' || req.method === 'HEAD') return await serveStatic(req, res, pathname);
-    json(res, 405, { error: 'Method not allowed' });
+    if (req.method !== 'GET' && req.method !== 'HEAD') return json(res, 405, { error: 'Method not allowed' });
+    if (pathname === '/robots.txt') return send(res, 200, robots(req), MIME['.txt']);
+    if (pathname === '/sitemap.xml') return send(res, 200, sitemap(req), MIME['.xml']);
+    if (/^\/r\/[A-Za-z0-9_-]{10,64}$/.test(pathname)) {
+      return await serveFile(req, res, '/review.html', 200, { 'x-robots-tag': 'noindex', 'referrer-policy': 'no-referrer' });
+    }
+    return await serveStatic(req, res, pathname);
   } catch (e) {
     if (!e.expose) console.error(e);
     if (!res.headersSent) json(res, e.status || 500, { error: e.expose ? e.message : 'Something went wrong on our end. Please try again.' });
   }
 });
 
-server.listen(PORT, () => console.log(`Thornapple Web Co. running at http://localhost:${PORT}  (admin: /admin/)`));
+server.listen(PORT, () => {
+  console.log(`${BUSINESS.name} running at http://localhost:${PORT}  (admin: /admin/)`);
+  console.log(`  Replies written by: ${aiReady() ? 'Claude' : 'template (set ANTHROPIC_API_KEY to have Claude write them)'}`);
+  console.log(`  Email sending: ${emailReady() ? 'on' : 'off (set RESEND_API_KEY and MAIL_FROM)'}`);
+});
