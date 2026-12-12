@@ -56,11 +56,14 @@ h1, h2, h3 { line-height: 1.12; letter-spacing: -0.03em; }
 
 /* Hero */
 .hero { position: relative; overflow: hidden; padding: 96px 0 110px; text-align: center; background: #070a18; color: #fff; }
-.hero-bg { position: absolute; inset: 0; background:
-  radial-gradient(600px 380px at 15% 10%, rgba(99, 102, 241, .45), transparent 70%),
-  radial-gradient(520px 360px at 88% 20%, rgba(236, 72, 153, .32), transparent 70%),
-  radial-gradient(700px 400px at 50% 110%, rgba(124, 58, 237, .4), transparent 70%); }
-.hero-bg::after { content: ''; position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px); background-size: 48px 48px; mask-image: radial-gradient(ellipse at center, #000 30%, transparent 75%); }
+.hero-bg { position: absolute; inset: 0; overflow: hidden; background:
+  radial-gradient(600px 380px at 12% 8%, rgba(99, 102, 241, .32), transparent 70%),
+  radial-gradient(520px 360px at 90% 18%, rgba(236, 72, 153, .2), transparent 70%),
+  radial-gradient(700px 400px at 50% 110%, rgba(124, 58, 237, .3), transparent 70%); }
+.hero-map { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* Darken the middle so the headline and form stay easy to read over the map */
+.hero-bg::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 46% 58% at 50% 52%, rgba(7, 10, 24, .78), rgba(7, 10, 24, .35) 70%, rgba(7, 10, 24, .1)); }
+.map-caption { position: absolute; left: 24px; bottom: 16px; margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .08em; color: rgba(255, 255, 255, .38); }
 .hero-inner { position: relative; max-width: 880px; }
 .pill { display: inline-flex; align-items: center; gap: 10px; padding: 7px 16px; border-radius: 999px; background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .14); font-size: 14px; font-weight: 600; margin-bottom: 28px; }
 .pulse { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 0 0 rgba(74, 222, 128, .7); animation: pulse 2s infinite; }
@@ -266,6 +269,8 @@ details p { color: var(--muted); margin-top: 12px; }
   .logo-light { display: none; }
   .nav .btn-sm { padding: 9px 14px; font-size: 13px; }
   .hero { padding: 64px 0 80px; }
+  .hero-map { opacity: .75; }
+  .map-caption { left: 16px; right: 16px; text-align: center; font-size: 11px; }
   .audit-form { flex-direction: column; border-radius: 20px; }
   .step-2 .fields { grid-template-columns: 1fr; }
   .step-2, .step-3 { padding: 22px; }
