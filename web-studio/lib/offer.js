@@ -5,7 +5,7 @@
 export const BUSINESS = {
   name: process.env.BUSINESS_NAME || 'Thornapple Web Co.',
   owner: process.env.OWNER_NAME || '',            // your first name, used to sign emails
-  email: process.env.BUSINESS_EMAIL || 'hello@thornappleweb.com',
+  email: process.env.BUSINESS_EMAIL || 'nate@thornappleweb.com',
   phone: process.env.BUSINESS_PHONE || '',
   siteUrl: (process.env.SITE_URL || '').replace(/\/+$/, ''), // e.g. https://thornappleweb.com
   area: 'West Michigan',
