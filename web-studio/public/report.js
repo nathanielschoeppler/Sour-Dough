@@ -13,6 +13,15 @@
     return 'This website is likely losing customers. A rebuild would make a big difference.';
   }
 
+  // Kinder wording for the customer's own page.
+  function verdictForYou(n) {
+    if (n >= 90) return 'Your site is in great shape. Just a few small touches left.';
+    if (n >= 80) return 'A good foundation, with a few quick fixes that could bring in more customers.';
+    if (n >= 65) return 'A decent start. A handful of things are probably costing you visitors.';
+    if (n >= 50) return 'There is real room to improve, and most of it is very fixable.';
+    return 'Your site is holding you back a bit right now. The good news is that a fresh start fixes most of it.';
+  }
+
   function probe(url, minW, minH) {
     return new Promise((resolve) => {
       const img = new Image();
@@ -38,6 +47,23 @@
     const s = d.stats;
     const byId = Object.fromEntries(d.checks.map((c) => [c.id, c]));
     const circ = 2 * Math.PI * 52;
+    // Customers see plain wording (report-plain.js); the dashboard keeps the technical version.
+    const P = you && window.PLAIN ? window.PLAIN : null;
+    const catLabel = (c) => (P && P.cats[c.key]) || c.label;
+    const title = (c) => (P && P.checks[c.id] && P.checks[c.id].t) || c.title;
+    const explain = (c) => {
+      const p = P && P.checks[c.id];
+      if (!p) return c.status === 'pass' ? c.detail : `${c.detail} ${c.fix || ''}`;
+      return c.status === 'pass' ? p.ok : p.w;
+    };
+    const quick = P
+      ? [
+          [s.responseMs < 800 ? 'Quick' : s.responseMs < 1800 ? 'OK' : 'Slow', 'Loading speed'],
+          [byId.viewport && byId.viewport.status === 'pass' ? 'Yes' : 'Not yet', 'Fits phone screens'],
+          [issues, issues === 1 ? 'Thing to improve' : 'Things to improve'],
+          [s.https ? 'Secure' : 'Not secure', 'Connection'],
+        ]
+      : null;
 
     root.innerHTML = `
       <div class="report-head">
@@ -47,36 +73,36 @@
             <div class="ring-text"><span>${d.overall}</span><small>/100</small></div>
           </div>
           <div>
-            <span class="eyebrow">Website report · ${esc(new Date(d.analyzedAt).toLocaleDateString())}</span>
+            <span class="eyebrow">${P ? 'Your website checkup' : 'Website report'} · ${esc(new Date(d.analyzedAt).toLocaleDateString())}</span>
             <h2>${esc(d.brand.name || d.brand.domain)}</h2>
-            <p class="verdict">${esc(verdict(d.overall))}</p>
+            <p class="verdict">${esc(you ? verdictForYou(d.overall) : verdict(d.overall))}</p>
             <a class="site-link" href="${esc(d.url)}" target="_blank" rel="noopener noreferrer">${esc(d.url)} ↗</a>
           </div>
         </div>
         <div class="quick-stats">
-          ${[
+          ${(quick || [
             [(s.responseMs / 1000).toFixed(2) + 's', 'Server response'],
             [Math.round(s.htmlBytes / 1024) + ' KB', 'Page HTML size'],
             [issues, issues === 1 ? 'Issue found' : 'Issues found'],
             [s.platform || (s.https ? 'Secure ✓' : 'Not secure'), s.platform ? 'Built with' : 'Connection'],
-          ].map(([v, l]) => `<div class="qs"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('')}
+          ]).map(([v, l]) => `<div class="qs"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('')}
         </div>
       </div>
 
       <div class="cat-grid">
         ${d.categories.map((c) => `
           <div class="cat">
-            <div class="cat-top"><h3>${esc(c.label)}</h3><b class="${tone(c.score)}">${c.score}</b></div>
+            <div class="cat-top"><h3>${esc(catLabel(c))}</h3><b class="${tone(c.score)}">${c.score}</b></div>
             <div class="bar"><i class="bg-${tone(c.score)}" style="width:${c.score}%"></i></div>
-            <small>${c.passed} of ${c.total} checks passed</small>
+            <small>${c.passed} of ${c.total} ${P ? 'things look good' : 'checks passed'}</small>
           </div>`).join('')}
       </div>
 
       <div class="panel priorities">
-        <h3>Top things to fix</h3>
-        <p class="muted">${you ? 'The changes that would make the biggest difference, most important first.' : 'The biggest wins for this business, worst first. Lead with these when you reply.'}</p>
+        <h3>${P ? 'Where I would start' : 'Top things to fix'}</h3>
+        <p class="muted">${you ? 'If I were you, I would start with these.' : 'The biggest wins for this business, worst first. Lead with these when you reply.'}</p>
         ${d.priorities.length
-          ? `<ol>${d.priorities.map((id) => byId[id]).map((c) => `<li class="${c.status}"><div><b>${esc(c.title)}</b><span>${esc(c.detail)} ${esc(c.fix)}</span></div></li>`).join('')}</ol>`
+          ? `<ol>${d.priorities.map((id) => byId[id]).map((c) => `<li class="${c.status}"><div><b>${esc(title(c))}</b><span>${esc(P ? explain(c) : `${c.detail} ${c.fix}`)}</span></div></li>`).join('')}</ol>`
           : `<span class="none">${you ? 'No major issues found. The biggest gains now would come from a fresher design and sharper wording.' : 'No major issues found. Pitch fresher design and copy instead.'}</span>`}
       </div>
 
@@ -110,7 +136,7 @@
 
       <div class="details">
         <div class="details-head">
-          <h2>Full breakdown</h2>
+          <h2>${P ? 'Everything I checked' : 'Full breakdown'}</h2>
           <div class="seg small filter">
             <button data-filter="all" aria-pressed="false">All</button>
             <button data-filter="issues" aria-pressed="true">Issues only</button>
@@ -118,14 +144,14 @@
         </div>
         ${d.categories.map((cat) => `
           <div class="cat-block">
-            <h3><span>${esc(cat.label)}</span><span class="${tone(cat.score)}">${cat.score}/100</span></h3>
+            <h3><span>${esc(catLabel(cat))}</span><span class="${tone(cat.score)}">${cat.score}/100</span></h3>
             ${d.checks.filter((c) => c.category === cat.key).map((c) => `
               <div class="check ${c.status}">
                 <span class="st">${c.status === 'pass' ? '✓' : c.status === 'warn' ? '!' : '✕'}</span>
                 <div>
-                  <h4>${esc(c.title)}</h4>
-                  <p>${esc(c.detail)}</p>
-                  ${c.fix ? `<div class="fix"><b>How to fix:</b> ${esc(c.fix)}</div>` : ''}
+                  <h4>${esc(title(c))}</h4>
+                  ${P ? `<p>${esc(explain(c))}</p>` : `<p>${esc(c.detail)}</p>
+                  ${c.fix ? `<div class="fix"><b>How to fix:</b> ${esc(c.fix)}</div>` : ''}`}
                 </div>
               </div>`).join('')}
           </div>`).join('')}

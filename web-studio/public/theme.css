@@ -1,0 +1,125 @@
+/* Thornapple warm theme: public pages only (the dashboard doesn't load this).
+   Carries the birch-map look from the header through the whole site. */
+:root {
+  --ink: #2c241c;
+  --ink-2: #3d3328;
+  --muted: #6c5e4e;
+  --line: #e4d6ba;
+  --bg: #fbf7ef;
+  --bg-2: #f4ecdc;
+  --paper: #fffdf8;
+  --primary: #17706f;
+  --primary-2: #115b5a;
+  --serif: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --shadow: 0 1px 2px rgba(60, 40, 20, .05), 0 14px 30px -16px rgba(60, 40, 20, .22);
+}
+body { background: var(--bg); color: var(--ink); }
+h1, h2, h3, .amount { font-family: var(--serif); font-optical-sizing: auto; letter-spacing: -0.01em; }
+h1, h2 { font-weight: 600; }
+h3 { font-weight: 600; }
+.hero h1 { font-weight: 600; letter-spacing: -0.015em; color: var(--ink); }
+.hero h1 em { font-style: italic; font-weight: 500; color: var(--primary); }
+::selection { background: #f6c9b9; }
+
+/* Buttons: solid and calm, no gradients */
+.btn-primary { background: var(--primary); box-shadow: 0 8px 18px -10px rgba(23, 112, 111, .65); }
+.btn-primary:hover { background: var(--primary-2); box-shadow: 0 10px 22px -10px rgba(23, 112, 111, .75); }
+.btn-ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px #cdbb98; }
+.btn-ghost:hover { background: var(--paper); box-shadow: inset 0 0 0 1.5px #b39f78; }
+
+/* Sections and cards on paper */
+.section { background: var(--bg); }
+.section.alt { background: var(--bg-2); }
+.section-head p { color: var(--muted); }
+.service, .process li, .price, details, .review-card, .request-card .card, .score-card { background: var(--paper); border-color: var(--line); }
+
+/* What I do: hand-drawn sketches */
+.service { text-align: center; padding: 34px 30px 36px; border-radius: 20px; }
+.service:hover { transform: none; box-shadow: var(--shadow); }
+.service .sketch { width: 96px; height: auto; margin: 0 auto 18px; display: block; }
+.service h3 { font-size: 23px; margin-bottom: 8px; }
+.service p { color: var(--muted); }
+
+/* How it works: steps along a river trail */
+.process { position: relative; gap: 28px; }
+.process::before { content: ''; position: absolute; left: 6%; right: 6%; top: 30px; height: 24px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 24' preserveAspectRatio='none'%3E%3Cpath d='M0 12 C 50 2, 100 22, 150 12 S 250 2, 300 12 S 380 20, 400 12' fill='none' stroke='%2317706f' stroke-width='2.4' stroke-dasharray='2 9' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+.process li { background: transparent; border: 0; padding: 0 6px; text-align: center; }
+.process .num { position: relative; z-index: 1; width: 62px; height: 62px; margin: 0 auto 18px; border-radius: 50%;
+  background: var(--paper); color: var(--primary); border: 2px solid var(--ink); font-family: var(--serif); font-size: 26px; font-weight: 600; box-shadow: 0 0 0 7px var(--bg-2); }
+.process h3 { font-size: 22px; }
+.process p { color: var(--muted); font-size: 16px; }
+@media (max-width: 900px) {
+  .process::before { display: none; }
+  .process li { text-align: left; display: grid; grid-template-columns: 62px 1fr; column-gap: 18px; align-items: start; }
+  .process .num { grid-row: span 2; margin: 0; box-shadow: none; }
+  .process h3 { margin: 8px 0 4px; }
+}
+
+/* About: a pinned snapshot instead of a colored tile */
+@media (min-width: 761px) { .about { grid-template-columns: 280px 1fr; } }
+.polaroid { position: relative; margin: 0; width: 270px; padding: 14px 14px 0; background: #fffef9; border-radius: 4px; transform: rotate(-2.5deg);
+  box-shadow: 0 2px 4px rgba(60, 40, 20, .08), 0 22px 40px -22px rgba(60, 40, 20, .45); }
+.polaroid::before { content: ''; position: absolute; top: -13px; left: 50%; width: 96px; height: 28px; transform: translateX(-50%) rotate(3deg);
+  background: rgba(214, 196, 158, .72); box-shadow: 0 1px 2px rgba(60, 40, 20, .1); }
+.polaroid .about-photo { width: 100%; height: 280px; border-radius: 2px; box-shadow: none; color: transparent; font-size: 0;
+  background: #efe2c6 url('favicon.svg') center / 128px no-repeat; }
+.polaroid .about-photo.has-photo { background-size: cover; }
+.polaroid figcaption { font-family: 'IM Fell English', Georgia, serif; font-size: 24px; text-align: center; padding: 10px 0 14px; color: var(--ink); }
+.about-text h2 { font-size: clamp(30px, 3.6vw, 44px); line-height: 1.12; }
+.about-text p { color: var(--muted); }
+.about-text p:first-of-type { color: var(--ink); font-weight: 600; }
+@media (max-width: 760px) {
+  .polaroid { width: 220px; margin: 0 auto; }
+  .polaroid .about-photo { height: 220px; background-size: 104px; }
+}
+
+/* Plans */
+.price { border-radius: 20px; }
+.price.featured { border: 2px solid var(--primary); box-shadow: 0 26px 50px -30px rgba(23, 112, 111, .55); }
+.badge { background: var(--primary); color: #fff; font-family: var(--font); font-weight: 600; letter-spacing: .01em; }
+.price h3 { font-size: 26px; }
+.amount { font-weight: 600; letter-spacing: -0.02em; }
+.amount small { font-family: var(--font); }
+.price .terms { color: #a2492f !important; }
+.price li::before { content: ''; background: none; border-radius: 0; width: 15px; height: 9px; top: 6px; left: 3px;
+  border-left: 2.4px solid var(--primary); border-bottom: 2.4px solid var(--primary); transform: rotate(-45deg); }
+.care-note a { color: var(--primary); }
+
+/* Questions: a ruled list instead of boxes */
+#faq details { background: transparent; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; margin: 0; padding: 22px 4px; }
+#faq details:first-of-type { border-top: 1px solid var(--line); }
+#faq summary { font-family: var(--serif); font-weight: 500; font-size: 20px; }
+#faq summary::after { color: var(--primary); font-family: var(--font); font-weight: 400; }
+#faq details p { font-size: 17px; }
+
+/* Contact: back on the birch map */
+.contact { background: #efe2c6; color: var(--ink); }
+.contact::before { background: linear-gradient(rgba(239, 226, 198, .8), rgba(239, 226, 198, .9)), url('thornapple-map-plain.svg') center / cover no-repeat; }
+.contact p { color: var(--muted); }
+.contact h2 { color: var(--ink); }
+.contact a { color: var(--primary); }
+.contact-form { background: var(--paper); border: 1px solid var(--line); box-shadow: 0 30px 60px -30px rgba(60, 40, 20, .45); }
+.contact-form input, .contact-form select, .contact-form textarea { background: #fff; border-color: #e2d4b6; }
+
+/* Reviews */
+.review-card { border-radius: 20px; }
+.review-card blockquote { font-family: var(--serif); font-size: 19px; }
+
+/* Footer */
+.footer { background: var(--bg-2); border-top: 1px solid var(--line); color: var(--muted); }
+.footer .logo { color: var(--ink); }
+.hero h1 em { white-space: nowrap; }
+@media (max-width: 640px) { .br-wide { display: none; } }
+
+/* Review page: warm the report pieces too */
+.qs, .cat, .panel, .cat-block { background: var(--paper); border-color: var(--line); }
+.cat-block h3 { background: #f8f1e2; border-color: var(--line); font-family: var(--serif); }
+.cat h3 { font-family: var(--serif); }
+.priorities li { background: #f6eedd; }
+.priorities li span { color: var(--muted); }
+.seg { background: #ece2cc; }
+.seg button[aria-selected="true"], .seg button[aria-pressed="true"] { background: var(--paper); }
+.check { border-color: var(--line); }
+.check .fix { background: #eef4ef; color: #1d5f5c; }
+.ring-bg { stroke: #ece2cc; }

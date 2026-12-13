@@ -16,8 +16,9 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..600;1,9..144,400..500&family=IM+Fell+English&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/theme.css">
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"ProfessionalService","name":"Thornapple Web Co.","description":"Website design and redesign for small businesses in West Michigan.","areaServed":{"@type":"State","name":"Michigan"},"url":"{{SITE_URL}}/","email":"{{BUSINESS_EMAIL}}"<!--if:phone-->,"telephone":"{{BUSINESS_PHONE}}"<!--/if:phone-->,"image":"{{SITE_URL}}/og-image.png","priceRange":"$$"}
   </script>
@@ -46,7 +47,7 @@
       <p class="map-caption"><span class="mc-title">Thornapple River</span><span class="mc-sub">Kent County, Michigan</span></p>
       <p class="map-credit"><span class="long">Map data </span>© OpenStreetMap<span class="long"> contributors</span> · Overture Maps</p>
       <div class="container hero-inner">
-        <h1>Websites for West Michigan businesses</h1>
+        <h1>Websites for <br class="br-wide"><em>West Michigan</em> businesses</h1>
         <p class="hero-sub">I build new websites, fix old ones and look after them for you. Not sure where to start? Send me your site and I'll tell you what I'd change. It's free.</p>
 
         <div class="request-card" id="requestCard">
@@ -103,7 +104,7 @@
             <!-- Step 3: done -->
             <div class="step step-3" id="step3" hidden>
               <div class="done-icon">✓</div>
-              <h2 id="doneTitle">Request received!</h2>
+              <h2 id="doneTitle">Got it. Thank you!</h2>
               <p id="doneText">I'll personally review your website and email you ideas within 1 business day.</p>
             </div>
           </form>
@@ -120,16 +121,19 @@
         </div>
         <div class="service-grid plain">
           <article class="service">
+            <img class="sketch" src="/sketch-shop.svg" alt="" width="96" height="86">
             <h3>New websites</h3>
             <p>A clean, fast site that tells people what you do and how to reach you.</p>
           </article>
           <article class="service">
+            <img class="sketch" src="/sketch-brush.svg" alt="" width="96" height="86">
             <h3>Redesigns</h3>
-            <p>Your current site, rebuilt so it works on phones and shows up on Google.</p>
+            <p>I keep what's working, fix what isn't and give the rest a fresh coat, so it works on phones and shows up on Google.</p>
           </article>
           <article class="service">
+            <img class="sketch" src="/sketch-sprout.svg" alt="" width="96" height="86">
             <h3>Care plans</h3>
-            <p>I host it, keep it updated and make your changes, so you don't have to.</p>
+            <p>I host your site, keep it healthy and make your changes, so you can get back to running your business.</p>
           </article>
         </div>
       </div>
@@ -140,13 +144,13 @@
       <div class="container">
         <div class="section-head">
           <h2>How it works</h2>
-          <p>Most sites go live in 3 to 6 weeks.</p>
+          <p>Most sites are up and running in 2 to 6 weeks.</p>
         </div>
         <ol class="process">
           <li><span class="num">1</span><h3>Free review</h3><p>Send me your site. I'll reply with what I'd fix and a rough look at a new design.</p></li>
-          <li><span class="num">2</span><h3>Quote</h3><p>If you want to go ahead, you get a written, fixed price. No surprises.</p></li>
+          <li><span class="num">2</span><h3>Quote</h3><p>If you'd like to go ahead, I send a written price. No surprises later.</p></li>
           <li><span class="num">3</span><h3>Design &amp; build</h3><p>I design your homepage first, then build the rest once you're happy with it.</p></li>
-          <li><span class="num">4</span><h3>Launch</h3><p>I put it live, show you around and stay on call for changes.</p></li>
+          <li><span class="num">4</span><h3>Launch</h3><p>I put it live, show you how it all works and stick around for changes.</p></li>
         </ol>
       </div>
     </section>
@@ -154,7 +158,7 @@
     <!-- ABOUT -->
     <section class="section" id="about">
       <div class="container about">
-        <div class="about-photo" id="aboutPhoto" role="img" aria-label="Nate, owner of Thornapple Web Co."><span>N</span></div>
+        <figure class="polaroid"><div class="about-photo" id="aboutPhoto" role="img" aria-label="Nate, owner of Thornapple Web Co."></div><figcaption>Nate</figcaption></figure>
         <div class="about-text">
           <h2>Good people. Great ideas. Better websites.</h2>
           <p>Hi, I'm Nate. I live in West Michigan, and I build websites for the businesses here.</p>
@@ -183,27 +187,27 @@
         <div class="price-grid">
           <div class="price">
             <h3>Starter</h3>
-            <p class="for">For new businesses that need a professional presence.</p>
+            <p class="for">A simple, good-looking site for a new or small business.</p>
             <div class="amount">$99<small>/mo</small></div>
             <p class="terms">+ $299 one-time starter fee</p>
-            <ul><li>Up to 5 pages</li><li>Mobile-first design</li><li>Contact form &amp; click-to-call</li><li>Google-ready SEO basics</li><li>2 rounds of revisions</li></ul>
+            <ul><li>Up to 5 pages</li><li>Looks great on phones</li><li>A contact form and tap-to-call button</li><li>Set up so Google can find you</li><li>Two rounds of changes before launch</li></ul>
             <a href="#contact" class="btn btn-ghost" data-plan="Starter">Get a quote</a>
           </div>
           <div class="price featured">
-            <span class="badge">Most popular</span>
+            <span class="badge">My pick for most businesses</span>
             <h3>Growth</h3>
-            <p class="for">For established businesses ready to get more leads.</p>
+            <p class="for">For a business that wants more calls, bookings and quote requests.</p>
             <div class="amount">$229<small>/mo</small></div>
             <p class="terms">+ $499 one-time starter fee</p>
-            <ul><li>Up to 12 pages</li><li>Custom design &amp; copywriting</li><li>Local SEO &amp; structured data</li><li>Online booking or quote forms</li><li>Analytics &amp; lead tracking</li></ul>
+            <ul><li>Up to 12 pages</li><li>A custom design, and help writing the words</li><li>Set up to show up in local searches</li><li>Online booking or quote requests</li><li>A simple report of visits and calls</li></ul>
             <a href="#contact" class="btn btn-primary" data-plan="Growth">Get a quote</a>
           </div>
           <div class="price">
             <h3>Premium</h3>
-            <p class="for">For businesses that want a site that does it all.</p>
+            <p class="for">For a bigger site, an online store or something custom.</p>
             <div class="amount">$449<small>/mo</small></div>
             <p class="terms">+ $999 one-time starter fee</p>
-            <ul><li>Unlimited pages</li><li>Online store or custom features</li><li>Brand refresh (logo &amp; colors)</li><li>Advanced SEO &amp; speed tuning</li><li>Priority support</li></ul>
+            <ul><li>As many pages as you need</li><li>An online store or custom features</li><li>A refreshed logo and colors</li><li>Extra work on speed and search</li><li>You're first in line when you need me</li></ul>
             <a href="#contact" class="btn btn-ghost" data-plan="Premium">Get a quote</a>
           </div>
         </div>
@@ -223,18 +227,18 @@
             <h3>Basic Care</h3>
             <p class="for">Keep it online, safe and backed up.</p>
             <div class="amount">$49<small>/mo</small></div>
-            <ul><li>Hosting &amp; SSL</li><li>Security &amp; software updates</li><li>Daily backups</li><li>Uptime monitoring</li><li>30 minutes of changes a month</li></ul>
+            <ul><li>Hosting and the secure https lock</li><li>Security and software updates</li><li>Daily backups</li><li>I get an alert if your site goes down</li><li>30 minutes of changes a month</li></ul>
             <a href="#contact" class="btn btn-ghost" data-plan="Basic Care">Choose Basic</a>
           </div>
           <div class="price featured">
             <h3>Plus Care</h3>
-            <p class="for">Hand me your updates and see how your site is doing.</p>
+            <p class="for">Send me your changes and get a short report each month.</p>
             <div class="amount">$99<small>/mo</small></div>
-            <ul><li>Everything in Basic Care</li><li>2 hours of changes a month</li><li>Monthly visitor report</li><li>Google Business Profile updates</li><li>Priority replies</li></ul>
+            <ul><li>Everything in Basic Care</li><li>2 hours of changes a month</li><li>A short monthly visitor report</li><li>Google Business Profile updates</li><li>Quicker replies</li></ul>
             <a href="#contact" class="btn btn-primary" data-plan="Plus Care">Choose Plus</a>
           </div>
         </div>
-        <p class="care-note">Month to month. Cancel with 30 days notice.</p>
+        <p class="care-note">Month to month. Cancel anytime with 30 days' notice.</p>
       </div>
     </section>
 
@@ -257,9 +261,9 @@
     <section class="section contact" id="contact">
       <div class="container contact-grid">
         <div>
-          <h2>Get a quote</h2>
-          <p>Tell me a bit about what you need. I'll get back to you within 1 business day with questions or a written quote.</p>
-          <p class="direct">Rather email? <a href="mailto:{{BUSINESS_EMAIL}}">{{BUSINESS_EMAIL}}</a><!--if:phone--><br>Or call <a href="{{PHONE_HREF}}">{{BUSINESS_PHONE}}</a><!--/if:phone--></p>
+          <h2>Tell me about your business</h2>
+          <p>Fill this in and I'll get back to you within 1 business day, usually with a few questions or a written quote. No pressure either way.</p>
+          <p class="direct">Rather just email? <a href="mailto:{{BUSINESS_EMAIL}}">{{BUSINESS_EMAIL}}</a><!--if:phone--><br>Or call <a href="{{PHONE_HREF}}">{{BUSINESS_PHONE}}</a><!--/if:phone--></p>
         </div>
         <form class="contact-form" id="contactForm" novalidate>
           <div class="row">
@@ -318,7 +322,7 @@
   <footer class="footer">
     <div class="container foot-inner">
       <a href="#top" class="logo"><span class="logo-mark" aria-hidden="true"></span>Thornapple<span class="logo-light">Web Co.</span></a>
-      <p>Web design for West Michigan businesses.</p>
+      <p>Made in West Michigan.</p>
       <p class="muted">© <span id="year"></span> Thornapple Web Co. · <a href="mailto:{{BUSINESS_EMAIL}}">{{BUSINESS_EMAIL}}</a><!--if:phone--> · <a href="{{PHONE_HREF}}">{{BUSINESS_PHONE}}</a><!--/if:phone--> · <a href="/privacy">Privacy</a></p>
     </div>
   </footer>

@@ -16,28 +16,28 @@ export const BUSINESS = {
 export const BUILDS = [
   {
     id: 'Starter', monthly: 99, setup: 299,
-    for: 'new businesses that need a professional presence',
-    includes: 'up to 5 pages, mobile-first design, contact form and click-to-call, Google-ready SEO basics, 2 rounds of revisions',
+    for: 'a new or small business that needs a simple, good-looking site',
+    includes: 'up to 5 pages, a design that looks great on phones, a contact form and tap-to-call button, setup so Google can find you, and two rounds of changes before launch',
   },
   {
     id: 'Growth', monthly: 229, setup: 499,
-    for: 'established businesses ready to get more leads',
-    includes: 'up to 12 pages, custom design and copywriting, local SEO and structured data, online booking or quote forms, analytics and lead tracking',
+    for: 'a business that wants more calls, bookings and quote requests',
+    includes: 'up to 12 pages, a custom design with help writing the words, setup to show up in local searches, online booking or quote requests, and a simple report of visits and calls',
   },
   {
     id: 'Premium', monthly: 449, setup: 999,
-    for: 'businesses that want a site that does it all',
-    includes: 'unlimited pages, online store or custom features, brand refresh (logo and colors), advanced SEO and speed tuning, priority support',
+    for: 'a bigger site, an online store or something custom',
+    includes: 'as many pages as you need, an online store or custom features, a refreshed logo and colors, extra work on speed and search, and first place in line when you need something',
   },
 ];
 export const MONTHLY_TERMS = 'The starter fee is paid before work starts. The monthly plan starts when the site goes live and is billed in advance. 12-month minimum, then month to month. Hosting, security updates, backups and small edits are included.';
 
 // Care plans, for a website someone already has.
 export const CARE_PLANS = [
-  { id: 'Basic Care', monthly: 49, includes: 'hosting and SSL, security and software updates, daily backups, uptime monitoring, 30 minutes of changes a month' },
-  { id: 'Plus Care', monthly: 99, includes: 'everything in Basic Care, 2 hours of changes a month, a monthly visitor report, Google Business Profile updates, priority replies' },
+  { id: 'Basic Care', monthly: 49, includes: 'hosting and the secure https lock, security and software updates, daily backups, an alert to me if the site goes down, and 30 minutes of changes a month' },
+  { id: 'Plus Care', monthly: 99, includes: 'everything in Basic Care, 2 hours of changes a month, a short monthly visitor report, Google Business Profile updates, and quicker replies' },
 ];
-export const CARE_TERMS = 'Month to month, billed in advance. Cancel with 30 days notice.';
+export const CARE_TERMS = 'Month to month, billed in advance. Cancel anytime with 30 days\' notice.';
 
 export const money = (n) => '$' + Number(n).toLocaleString('en-US');
 

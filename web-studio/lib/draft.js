@@ -59,10 +59,10 @@ export function templateDraft(lead, report) {
     by: 'template',
     subject: `Ideas for ${domain}`,
     body:
-      `Hi ${first},\n\nThanks for asking me to take a look at ${domain}. I went through it in detail, and here's what I found.\n\n` +
-      (goods.length ? `What's working: the site does well on ${goods.slice(0, 2).join(' and ')}.\n\n` : '') +
+      `Hi ${first},\n\nThanks for sending me ${domain}. I spent some time going through it, and here's what I noticed.\n\n` +
+      (goods.length ? `First, the good news: it does well on ${goods.slice(0, 2).join(' and ')}.\n\n` : '') +
       (ideas.length
-        ? `The biggest opportunities:\n\n${ideas.map((c, i) => `${i + 1}. ${c.title}: ${c.detail}`).join('\n\n')}\n\n`
+        ? `Here's what I'd change first:\n\n${ideas.map((c, i) => `${i + 1}. ${c.title}: ${c.detail}`).join('\n\n')}\n\n`
         : `The technical foundation is solid. The biggest gains now would come from a fresher design and sharper wording that turns more visitors into customers.\n\n`) +
       `I put your full review, and a preview of what a refreshed homepage could look like, here:\n${REVIEW_LINK}\n\n${pitch}\n\n` +
       `Would you be up for a quick 20-minute call this week to talk it through? There's no obligation, and the ideas are yours to keep either way.\n\n${signOff()}`,
@@ -82,6 +82,8 @@ ${offerText()}
 How to write the email:
 - Write as the owner, in the first person singular (I, me, my), never "we" or "our team".
 - Warm, plain English, like a helpful local person. No jargon, no hype, no exclamation-mark pileups. Explain any technical point by what it costs the business (calls, bookings, trust, showing up on Google).
+- Sound like a real person wrote it on a good day, not a template. Mention one or two specific things you noticed on their site, and something you genuinely liked about it. Short sentences. Contractions are fine.
+- Avoid phrases that read as automated or salesy: "I hope this email finds you well", "I came across", "elevate", "leverage", "seamless", "unlock", "take it to the next level", "in today's digital world", "it's not just X, it's Y". No em dashes. No emoji.
 - Be specific to their site: use the audit and the page text. Never invent facts about their business, results, rankings, or past clients. If the audit failed or there is no website, don't pretend you reviewed one.
 - 150 to 260 words in the body. Short paragraphs. A numbered list of 2 to 4 top fixes is good when there is a website.
 - When there is a website with an audit, include the line "${REVIEW_LINK}" exactly once, on its own line, right after a sentence saying their full review and a preview of a refreshed homepage are at that link.
