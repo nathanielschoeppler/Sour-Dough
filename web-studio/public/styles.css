@@ -346,3 +346,30 @@ details p { color: var(--muted); margin-top: 12px; }
 .review-card figcaption span { color: var(--muted); }
 .review-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--muted); }
 .review-meta a { color: var(--primary); font-weight: 600; }
+
+/* Birch-wood map header (light) */
+.hero { background: #efe2c6; color: var(--ink); }
+.hero-bg { background: #efe2c6; }
+.hero-bg::after { background: radial-gradient(ellipse 44% 56% at 50% 50%, rgba(244, 235, 214, .9), rgba(244, 235, 214, .62) 65%, rgba(244, 235, 214, .08)); }
+.hero h1 { color: #13211f; }
+.hero-sub { color: #3d3a31; }
+.hero-points { color: #5b5242; }
+.link-btn { color: #24413d; text-decoration-color: rgba(36, 65, 61, .35); }
+.link-btn:hover { color: #0b2b27; }
+.url-error, .form-error { color: #b42318; }
+.audit-form { box-shadow: 0 22px 50px -20px rgba(70, 45, 10, .45), 0 0 0 6px rgba(255, 255, 255, .55); }
+.step-2, .step-3 { box-shadow: 0 30px 70px -24px rgba(70, 45, 10, .45), 0 0 0 6px rgba(255, 255, 255, .5); }
+.map-caption { left: 28px; bottom: 30px; display: grid; gap: 2px; letter-spacing: 0; color: #2c241c; font-family: 'IM Fell English', Georgia, serif; font-weight: 400; }
+.mc-title { font-size: 34px; line-height: 1; }
+.mc-sub { font-size: 17px; }
+.map-credit { position: absolute; left: 28px; bottom: 8px; margin: 0; font-size: 10px; color: rgba(44, 36, 28, .55); }
+@media (max-width: 640px) {
+  .hero-map { opacity: 1; }
+  .hero { padding-bottom: 130px; }
+  .hero-bg::after { background: radial-gradient(ellipse 95% 62% at 50% 45%, rgba(244, 235, 214, .93), rgba(244, 235, 214, .72) 70%, rgba(244, 235, 214, .25)); }
+  .map-caption { left: 16px; right: auto; bottom: 28px; text-align: left; }
+  .mc-title { font-size: 24px; }
+  .mc-sub { font-size: 14px; }
+  .map-credit { left: 16px; bottom: 8px; font-size: 9px; white-space: nowrap; }
+  .map-credit .long { display: none; }
+}
