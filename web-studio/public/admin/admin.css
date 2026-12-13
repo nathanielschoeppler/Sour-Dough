@@ -165,3 +165,5 @@ button.link { border: 0; background: none; color: var(--primary); font-weight: 7
 .pill-state { flex: none; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--bg-2); color: var(--muted); }
 .pill-state.on { background: #dcfce7; color: #166534; }
 .link.danger { color: #b91c1c; }
+
+.admin .topbar .logo-light { color: var(--muted); }
