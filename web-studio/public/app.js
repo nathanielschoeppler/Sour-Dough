@@ -125,9 +125,22 @@
   // ---------------------------------------------------------------- corner "Start here" button: hide it while the quote form is on screen
   const bubble = $('#chatBubble');
   if (bubble && 'IntersectionObserver' in window) {
-    new IntersectionObserver(([e]) => bubble.classList.toggle('is-hidden', e.isIntersecting), { threshold: 0.25 })
-      .observe($('#contact'));
+    // Hide the corner button while the free review box (or the quote form) is already on screen
+    const seen = new Set();
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)));
+      bubble.classList.toggle('is-hidden', seen.size > 0);
+    }, { threshold: 0.25 });
+    [$('#requestCard'), $('#contact')].forEach((el) => el && io.observe(el));
   }
+  // "Free website review" buttons: scroll up and put the cursor in the address box
+  document.querySelectorAll('[data-review-cta]').forEach((a) => a.addEventListener('click', (ev) => {
+    const input = $('#urlInput');
+    if (!input || $('#step1').hidden) return;
+    ev.preventDefault();
+    $('#review').scrollIntoView({ behavior: 'smooth' });
+    setTimeout(() => input.focus({ preventScroll: true }), 450);
+  }));
 
   // ---------------------------------------------------------------- client reviews (added and published from the dashboard)
   fetch('/api/reviews').then((r) => (r.ok ? r.json() : [])).then((list) => {
@@ -159,7 +172,7 @@
   if (photo) {
     const img = new Image();
     img.onload = () => { photo.style.backgroundImage = `url(${img.src})`; photo.classList.add('has-photo'); };
-    img.src = '/about-photo.jpg';
+    img.src = 'about-photo.jpg';
   }
 
   // ---------------------------------------------------------------- bottom contact form
