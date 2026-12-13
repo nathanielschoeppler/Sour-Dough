@@ -1,0 +1,20 @@
+# Thornapple Web Co. site (web-studio/): GitHub checks for updates every week
+# and opens a pull request for each one. The "Web studio check" workflow
+# tests every pull request, so you can see at a glance whether an update is safe.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /web-studio
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+  - package-ecosystem: docker
+    directory: /web-studio
+    schedule:
+      interval: weekly
+      day: monday
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

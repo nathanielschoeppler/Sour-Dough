@@ -1,0 +1,50 @@
+name: Web studio check
+
+# Starts the Thornapple Web Co. site and makes sure its pages load.
+# Runs on every pull request that touches web-studio/ (including update
+# pull requests from Dependabot) and on pushes to main.
+on:
+  pull_request:
+    paths: ['web-studio/**', '.github/workflows/web-studio-check.yml']
+  push:
+    branches: [main]
+    paths: ['web-studio/**']
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: web-studio
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web-studio/package-lock.json
+      - run: npm ci
+      - name: Check the code parses
+        run: for f in server.js lib/*.js public/*.js public/admin/*.js; do node --check "$f"; done
+      - name: Start the site and load its pages
+        env:
+          PORT: '3000'
+          ADMIN_PASSWORD: ci-only-password
+          DATA_DIR: /tmp/ws-data
+        run: |
+          node server.js > /tmp/server.log 2>&1 &
+          for i in $(seq 1 30); do curl -fs http://localhost:3000/ > /dev/null && break; sleep 1; done
+          fail=0
+          for path in / /privacy /robots.txt /sitemap.xml /api/reviews /admin/ /theme.css /hills.svg; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:3000$path")
+            echo "$path -> $code"
+            [ "$code" = "200" ] || fail=1
+          done
+          code=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3000/this-page-does-not-exist)
+          echo "missing page -> $code"; [ "$code" = "404" ] || fail=1
+          curl -fs http://localhost:3000/ | grep -q 'Thornapple Web Co.' || { echo 'homepage text missing'; fail=1; }
+          if [ $fail = 1 ]; then cat /tmp/server.log; exit 1; fi

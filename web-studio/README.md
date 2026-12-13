@@ -116,6 +116,15 @@ The dashboard's home screen shows which of these are set up.
 Any other Node host works too. There's a `Dockerfile` for Fly.io, Railway or a VPS; mount a
 volume at `/data`.
 
+## Keeping it running
+
+Once the site is live, four things keep watch so you don't have to:
+
+1. **Your host keeps it on 24/7.** Render (or whichever host you pick) restarts the site if it crashes, and puts each change you push to GitHub live on its own.
+2. **An uptime monitor checks it every few minutes.** Sign up for a free monitor such as UptimeRobot, add your site's address, and turn on text or email alerts. If the site goes down, you hear about it within minutes.
+3. **GitHub checks for updates every Monday.** When a library the site uses has a new version, GitHub (Dependabot) opens a pull request. The "Web studio check" runs on it automatically: a green check means the site still starts and every page loads, so you can merge it. A red X means hold off and ask Claude to look.
+4. **A weekly check-up with Claude (optional).** A scheduled Claude session can look at the site each week: make sure it loads, run the audit on it, review any update pull requests, and send you a short summary or a fix to approve. Set it up once the site is live.
+
 ## What's in here
 
 - `server.js`: the web server. Saves requests, runs the automatic audit and draft, sends email,
