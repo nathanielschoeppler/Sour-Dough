@@ -385,3 +385,12 @@ details p { color: var(--muted); margin-top: 12px; }
 @media (max-width: 640px) { .logo .logo-light { margin-left: calc(.24em - 8px); } }
 .logo, .logo-light { white-space: nowrap; }
 @media (max-width: 400px) { .logo { font-size: 19px; gap: 7px; } .logo-mark { width: 24px; height: 24px; } .logo .logo-light { margin-left: calc(.24em - 7px); } .nav .btn { padding-left: 16px; padding-right: 16px; } }
+
+/* ---- Accessibility: visible keyboard focus and a skip link ---- */
+.skip-link { position: absolute; left: 12px; top: -60px; z-index: 100; background: var(--ink, #2c241c); color: #fff; padding: 10px 16px; border-radius: 10px; font-weight: 700; text-decoration: none; }
+.skip-link:focus { top: 12px; }
+a:focus-visible, button:focus-visible, summary:focus-visible, select:focus-visible, textarea:focus-visible, input:focus-visible { outline: 3px solid #17706f; outline-offset: 3px; }
+.input-wrap input:focus-visible { outline: 0; }
+
+/* Darker status text so it stays readable on light backgrounds */
+.good { color: #166534; } .ok { color: #92400e; } .bad { color: #b91c1c; }

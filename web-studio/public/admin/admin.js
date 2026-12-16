@@ -301,7 +301,7 @@
       ${sent}
       <div class="reply-head">
         <div>
-          <h3>Your reply <span class="by-pill ${d.by}">${d.by === 'claude' ? 'Written by Claude' : 'Template'}</span>${d.edited ? ' <span class="by-pill edited">Edited</span>' : ''}<span class="saved" id="draftSaved">Saved ✓</span></h3>
+          <h2 class="reply-title">Your reply <span class="by-pill ${d.by}">${d.by === 'claude' ? 'Written by Claude' : 'Template'}</span>${d.edited ? ' <span class="by-pill edited">Edited</span>' : ''}<span class="saved" id="draftSaved">Saved ✓</span></h2>
           <p class="hint">To: ${esc(lead.name)} &lt;${esc(lead.email)}&gt;. Read it over, change anything you like, then send.</p>
         </div>
       </div>
@@ -318,7 +318,7 @@
           </div>
           <p class="form-status" id="sendStatus" role="status"></p>
         </div>
-        <aside class="reply-side">
+        <aside class="reply-side" aria-label="Plan and price">
           ${pkg ? `<div class="side-block"><h4>Recommended</h4>
             <p><b>${esc(pkg.id)}</b>, ${money(pkg.monthly)}/mo + ${money(pkg.setup)} starter fee</p>
             ${d.reason ? `<p class="muted small">${esc(d.reason)}</p>` : ''}

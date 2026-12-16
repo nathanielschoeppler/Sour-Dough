@@ -84,6 +84,7 @@ fill into the website automatically.
 | `OWNER_NAME` | Your first name. Emails are signed with it. |
 | `BUSINESS_EMAIL` | Shown on the site. Customer replies go here, and so do new-request alerts. |
 | `BUSINESS_PHONE` | Optional. Shown on the site and in emails. |
+| `BUSINESS_ADDRESS` | Your mailing address, shown in the footer, the terms page and your emails. A P.O. box is fine. US law (CAN-SPAM) requires one in any marketing email you send. |
 | `SITE_URL` | Your address, like `https://thornappleweb.com`. Used for review links and Google. |
 | `ANTHROPIC_API_KEY` | Lets Claude write each reply. Get one at console.anthropic.com. About 5 to 10 cents per request. |
 | `RESEND_API_KEY` + `MAIL_FROM` | Sends emails (replies, alerts, confirmations) through [resend.com](https://resend.com), free for 3,000 emails a month. `MAIL_FROM` must use a domain you've verified there, like `Nate at Thornapple Web Co. <hello@thornappleweb.com>`. |

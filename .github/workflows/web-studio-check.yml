@@ -39,7 +39,7 @@ jobs:
           node server.js > /tmp/server.log 2>&1 &
           for i in $(seq 1 30); do curl -fs http://localhost:3000/ > /dev/null && break; sleep 1; done
           fail=0
-          for path in / /privacy /robots.txt /sitemap.xml /api/reviews /admin/ /theme.css /hills.svg; do
+          for path in / /privacy /terms /robots.txt /sitemap.xml /api/reviews /admin/ /theme.css /hills.svg /fonts.css /fonts/plus-jakarta-sans-normal-latin.woff2; do
             code=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:3000$path")
             echo "$path -> $code"
             [ "$code" = "200" ] || fail=1

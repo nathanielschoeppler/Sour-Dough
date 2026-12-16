@@ -80,7 +80,7 @@ body.admin { background: var(--bg-2); min-height: 100vh; }
 .saved.show { opacity: 1; }
 .reply { margin-bottom: 28px; }
 .reply-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
-.reply-head h3 { margin: 0; }
+.reply-head h2 { margin: 0; font-size: 17px; }
 .reply-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .reply input { width: 100%; font: inherit; font-size: 14px; font-weight: 600; padding: 10px 14px; border: 1.5px solid var(--line); border-radius: 12px; outline: 0; margin-bottom: 10px; }
 .reply textarea { min-height: 300px; line-height: 1.55; }
@@ -167,3 +167,9 @@ button.link { border: 0; background: none; color: var(--primary); font-weight: 7
 .link.danger { color: #b91c1c; }
 
 .admin .topbar .logo-light { color: var(--muted); }
+
+.login-card input:focus-visible, .quick-audit input:focus-visible { outline: 3px solid #17706f; outline-offset: 2px; }
+.price-field input:focus-visible { outline: 0; }
+
+.btn-danger { color: #b91c1c; }
+.score-badge.good { background: #15803d; } .score-badge.ok { background: #b45309; } .score-badge.bad { background: #b91c1c; }

@@ -7,7 +7,7 @@ import { BUSINESS, BUILDS, CARE_PLANS, MONTHLY_TERMS, money, offerText, pickedPa
 export const REVIEW_LINK = '{{REVIEW_LINK}}';
 export const aiReady = () => Boolean(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN);
 
-const signOff = () => `Best,\n${BUSINESS.owner || '[Your name]'}\n${BUSINESS.name}${BUSINESS.phone ? '\n' + BUSINESS.phone : ''}`;
+const signOff = () => `Best,\n${BUSINESS.owner || '[Your name]'}\n${BUSINESS.name}${BUSINESS.phone ? '\n' + BUSINESS.phone : ''}${BUSINESS.address ? '\n' + BUSINESS.address : ''}`;
 const firstName = (lead) => (lead.name || '').trim().split(/\s+/)[0] || 'there';
 const domainOf = (u = '') => u.replace(/^https?:\/\//i, '').replace(/^www\./i, '').replace(/[/?#].*$/, '');
 

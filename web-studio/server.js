@@ -7,7 +7,7 @@
 //   ADMIN_PASSWORD     password for /admin (if unset, a random one is printed at startup)
 //   ANTHROPIC_API_KEY  lets Claude write each reply (otherwise a template is used)
 //   RESEND_API_KEY + MAIL_FROM   send emails (replies, request alerts, confirmations) via resend.com
-//   BUSINESS_EMAIL, BUSINESS_PHONE, OWNER_NAME, SITE_URL   your details, shown on the site and in emails
+//   BUSINESS_EMAIL, BUSINESS_PHONE, BUSINESS_ADDRESS, OWNER_NAME, SITE_URL   your details, shown on the site and in emails
 //   NOTIFY_EMAIL       where new-request alerts go (default: BUSINESS_EMAIL)
 //   LEAD_WEBHOOK_URL   optional Zapier/Make/Slack webhook, called when a request is ready to review
 //   DATA_DIR           where requests are saved (default ./data). Point it at a persistent disk.
@@ -45,7 +45,7 @@ const MIME = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8',
-  '.xml': 'application/xml; charset=utf-8',
+  '.xml': 'application/xml; charset=utf-8', '.woff2': 'font/woff2',
 };
 
 // ---------------------------------------------------------------- helpers
@@ -277,7 +277,7 @@ function confirmToVisitor(lead) {
     to: lead.email,
     replyTo: process.env.BUSINESS_EMAIL || undefined,
     subject: `Thanks, ${first}. I got your note`,
-    text: `Hi ${first},\n\nThanks for reaching out. ${promise}\n\nIf anything else comes to mind in the meantime, just reply to this email. It comes straight to me.\n\nTalk soon,\n${BUSINESS.owner ? BUSINESS.owner + '\n' : ''}${BUSINESS.name}${BUSINESS.phone ? '\n' + BUSINESS.phone : ''}`,
+    text: `Hi ${first},\n\nThanks for reaching out. ${promise}\n\nIf anything else comes to mind in the meantime, just reply to this email. It comes straight to me.\n\nTalk soon,\n${BUSINESS.owner ? BUSINESS.owner + '\n' : ''}${BUSINESS.name}${BUSINESS.phone ? '\n' + BUSINESS.phone : ''}${BUSINESS.address ? '\n' + BUSINESS.address : ''}`,
   });
 }
 
@@ -513,6 +513,8 @@ function fillPage(html, req) {
   const phone = BUSINESS.phone;
   return html
     .replace(/<!--if:phone-->([\s\S]*?)<!--\/if:phone-->/g, phone ? '$1' : '')
+    .replace(/<!--if:address-->([\s\S]*?)<!--\/if:address-->/g, BUSINESS.address ? '$1' : '')
+    .replaceAll('{{BUSINESS_ADDRESS}}', esc(BUSINESS.address))
     .replaceAll('{{BUSINESS_EMAIL}}', esc(BUSINESS.email))
     .replaceAll('{{BUSINESS_PHONE}}', esc(phone))
     .replaceAll('{{PHONE_HREF}}', esc('tel:' + phone.replace(/[^\d+]/g, '')))
@@ -553,7 +555,7 @@ function robots(req) {
 }
 function sitemap(req) {
   const o = origin(req);
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${o}/</loc></url>\n  <url><loc>${o}/privacy</loc></url>\n</urlset>\n`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${o}/</loc></url>\n  <url><loc>${o}/privacy</loc></url>\n  <url><loc>${o}/terms</loc></url>\n</urlset>\n`;
 }
 
 const server = http.createServer(async (req, res) => {

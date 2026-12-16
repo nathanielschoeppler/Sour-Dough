@@ -6,14 +6,14 @@
   <meta name="robots" content="noindex, nofollow">
   <title>Dashboard | Thornapple Web Co.</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="preload" href="/fonts/plus-jakarta-sans-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/fonts.css">
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/admin/admin.css">
 </head>
 <body class="admin">
   <!-- Login -->
-  <div class="login" id="login" hidden>
+  <main class="login" id="login" hidden>
     <form class="login-card" id="loginForm">
       <a href="/" class="logo"><span class="logo-mark" aria-hidden="true"></span>Thornapple<span class="logo-light">Web Co.</span></a>
       <h1>Dashboard</h1>
@@ -21,7 +21,7 @@
       <button class="btn btn-primary" type="submit">Log in</button>
       <p class="form-status err" id="loginError"></p>
     </form>
-  </div>
+  </main>
 
   <!-- App -->
   <div class="app" id="app" hidden>
@@ -36,7 +36,7 @@
     </header>
 
     <div class="layout">
-      <aside class="sidebar">
+      <aside class="sidebar" aria-label="Requests">
         <div class="filters" id="filters"></div>
         <div class="pipeline" id="pipeline"></div>
         <div class="list-tools"><button class="link" id="exportBtn" type="button">Export to spreadsheet (CSV)</button></div>

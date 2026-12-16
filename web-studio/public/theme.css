@@ -132,3 +132,6 @@ h3 { font-weight: 600; }
 .hero-hills { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: clamp(150px, 23vw, 330px); object-fit: cover; object-position: center bottom; }
 @media (max-width: 640px) { .hero { padding-bottom: 150px; } .hero-hills { height: 150px; object-position: 56% bottom; } }
 @media (max-width: 640px) { .hide-sm { display: none; } }
+
+/* Keyboard focus on the review box */
+.audit-form:focus-within { box-shadow: 0 22px 50px -20px rgba(70, 45, 10, .45), 0 0 0 3px #17706f, 0 0 0 7px rgba(255, 255, 255, .55); }
